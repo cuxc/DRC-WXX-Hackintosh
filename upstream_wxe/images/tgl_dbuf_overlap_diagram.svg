@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 430" width="980" height="430" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, monospace">
+  <rect width="980" height="430" rx="14" fill="#0d1117"/>
+  <text x="30" y="38" fill="#e6edf3" font-size="19" font-weight="700">Tiger Lake Display12 Pipe A — DBUF Cursor Overlap Deadlock (0x701AC == 0)</text>
+  <text x="30" y="60" fill="#8b949e" font-size="12.5">Root cause of intermittent boot freeze at PIPE_DSL_A (0x70008) = 0x24..0x47 (Y = 36..71) during UEFI → macOS handoff</text>
+
+  <!-- BEFORE FIX -->
+  <rect x="24" y="80" width="932" height="152" rx="10" fill="#161b22" stroke="#f85149" stroke-width="1.5"/>
+  <text x="42" y="106" fill="#ff7b72" font-size="14.5" font-weight="700">BEFORE FIX — Overlap Deadlock Before First VBlank Latches PLANE_SURFLIVE_1A (0x701AC == 0)</text>
+
+  <!-- DBUF ruler -->
+  <text x="42" y="128" fill="#8b949e" font-size="11">DBUF Blocks (0 .. 1023)</text>
+  <!-- UEFI live plane 0..681 -->
+  <rect x="42" y="136" width="590" height="32" rx="5" fill="#1f6feb" fill-opacity="0.32" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="54" y="156" fill="#e6edf3" font-size="12" font-weight="600">Inherited UEFI Plane 1A LIVE: blocks 0 .. 681 (0x7027C = 0x02A90000)</text>
+  <!-- Staged macOS plane 40..1023 -->
+  <rect x="78" y="176" width="848" height="24" rx="5" fill="#238636" fill-opacity="0.22" stroke="#3fb950" stroke-dasharray="5,3" stroke-width="1.2"/>
+  <text x="90" y="192" fill="#7ee787" font-size="11.5">macOS Staged Plane 1A (double-buffered, NOT YET LIVE until VBlank): blocks 40 .. 1023 (0x03FF0028)</text>
+  <!-- Cursor A 0..39 overlapping! -->
+  <rect x="42" y="136" width="44" height="64" rx="4" fill="#da3633" fill-opacity="0.72" stroke="#ff7b72" stroke-width="2"/>
+  <text x="48" y="173" fill="#ffffff" font-size="10.5" font-weight="700">0..39</text>
+  <text x="42" y="220" fill="#ff7b72" font-size="12" font-weight="600">✗ CUR_BUF_CFG_A (0x7017C = 0x00270000) + CUR_CTL_A enabled immediately → OVERLAPS live UEFI blocks 0..39 → Pipe A freezes at DSL 0x24..0x47</text>
+
+  <!-- AFTER FIX -->
+  <rect x="24" y="250" width="932" height="158" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="42" y="276" fill="#56d364" font-size="14.5" font-weight="700">AFTER FIX — Deferred Cursor Allocation Gated by PLANE_SURFLIVE_1A (0x701AC != 0)</text>
+
+  <!-- Step 1 box -->
+  <rect x="42" y="292" width="410" height="98" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1.2"/>
+  <text x="56" y="314" fill="#79c0ff" font-size="12.5" font-weight="700">Phase 1: While 0x701AC == 0 (First ~16 ms)</text>
+  <text x="56" y="335" fill="#e6edf3" font-size="11.5">• Force CUR_BUF_CFG_A (0x7017C) = 0x00000000</text>
+  <text x="56" y="354" fill="#e6edf3" font-size="11.5">• Defer CUR_CTL_A (0x70080) write into cache</text>
+  <text x="56" y="373" fill="#7ee787" font-size="11.5">✓ UEFI Plane 1A (0..681) scans out cleanly to VBlank</text>
+
+  <!-- Arrow -->
+  <line x1="458" y1="341" x2="500" y2="341" stroke="#56d364" stroke-width="2.5"/>
+  <polygon points="500,335 512,341 500,347" fill="#56d364"/>
+  <text x="459" y="328" fill="#8b949e" font-size="10">VBlank</text>
+
+  <!-- Step 2 box -->
+  <rect x="518" y="292" width="420" height="98" rx="8" fill="#0d1117" stroke="#3fb950" stroke-width="1.2"/>
+  <text x="532" y="314" fill="#56d364" font-size="12.5" font-weight="700">Phase 2: Once 0x701AC != 0 &amp; (0x7027C &amp; 0xFFF) &gt;= 0x28</text>
+  <text x="532" y="335" fill="#e6edf3" font-size="11.5">• Plane 1A now owns blocks 40..1023 (0..39 released!)</text>
+  <text x="532" y="354" fill="#e6edf3" font-size="11.5">• Write 0x7017C = 0x00270000 (blocks 0..39) + restore CUR_CTL_A</text>
+  <text x="532" y="373" fill="#7ee787" font-size="11.5">✓ Zero DBUF overlap · Zero boot freeze · Zero GPU restarts</text>
+</svg>

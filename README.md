@@ -1,0 +1,98 @@
+# Huawei MateBook E 2022 (`DRC-WXX`) — macOS Tahoe 26.7.3 Hackintosh
+
+> **机型**：HUAWEI MateBook E 2022 (`DRC-WXX`, Intel Core `i5-1130G7` Tiger Lake-UP4, Intel Iris Xe `8086:9A40` 80 EU, BIOS 锁定 60 MB DVMT)  
+> **系统**：macOS Tahoe 26.7.3 (Build `25G342`, Darwin `25.6.0`)  
+> **当前状态**：**Stage 6N + 内置 NVMe rEFInd 独立引导 全功能毕业**（零花屏高可靠双路 OLED + **OLED 0-nit 息屏秒亮** + **外接 2K@120Hz HBR3 高刷 & 真冷启空插热插拔** + **原生 Tahoe 26 Wi-Fi** + 原生亮度 + Stage 6N 动态功耗墙控制 `DRCPowerBar` + 磁吸键盘 + 原生 MacBook 触控板 + 触屏 + 4 扬声器真立体声 & 耳机/麦克风 + 彻底摆脱 U 盘启动）
+
+> 📄 **终极验收报告**：[`FINAL_REPORT.md`](FINAL_REPORT.md) · 🚀 **`WhateverXe` 上游提交套装（Patch / PR / Issue）**：[`upstream_wxe/README.md`](upstream_wxe/README.md)
+
+| 内置 12.6" 2560×1600 MIPI DSI OLED 实拍（macOS Tahoe 26.7.3） | 内置 OLED + 外接 Type-C DP-Alt (`2560×1440@120Hz`) 双屏实拍 |
+|---|---|
+| ![macOS Tahoe About on Built-in 12.6-inch 2560x1600 OLED](upstream_wxe/images/fig5_dsi_about_tahoe_2560x1600.jpg) | ![Dual Display Internal MIPI DSI + External DP-Alt](upstream_wxe/images/fig6_dual_display_mipi_dsi_and_dp_alt.jpg) |
+
+![Tiger Lake Dual-Link MIPI DSI + TC1 HBR3 Architecture](upstream_wxe/images/tgl_dual_dsi_hbr3_architecture.svg)
+
+---
+
+## 一、功能支持矩阵
+
+| 模块 | 状态 | 技术实现与实测表现 |
+|---|---|---|
+| **核显 3D / Metal 2 加速** | ✅ 完美 | `WhateverXe 0.8.6` + `WhateverXe-Graphics 0.4.5` + `AAPL,GfxYTile=01000000`；Intel Iris Xe `1536 MB` / Metal 2，液态玻璃半透明与动画流畅，0 次 `gpuRestart` |
+| **内置 2560×1600 OLED 屏** | ✅ 完美 | 突破 Tiger Lake **双通道 Command-Mode MIPI DSI**（`DSI0`+`DSI1` / Pipe A），30-bit Retina HiDPI（`1280×800`）、60Hz 刷新、零延迟硬件光标；Stage 6I–6K 精准在 `wrapTGLRunAUX` 零写入拦截 `0x64010`（开机零左半屏花屏），尊重 UEFI 原生 60Hz 周期主从刷新（`0x6B034=0x20000000` / `0x6B834=0x00000000`），保持 `DPCLKA=0x01E17000`，并以 `PLANE_SURFLIVE_1A != 0` 光标 DBUF 门禁根治 `DSL=0x24..0x47` 锁死白屏 |
+| **内置 OLED 息屏 / 秒亮唤醒** | ✅ 完美 | Stage 6A-fix 接管 `setConnectionAttribute` / `setFBPower` / `FBDisable` / `EngineDisable`（全部受 `drcFlipDiag[0] >= 12U` 保护），息屏下发 MIPI DCS `0x51 = 0x0000` 实现真 0-nit 纯黑省电，保持 DSI PHY/TE/CDCLK 存活，唤醒秒亮零 `GPURestart` |
+| **外接 2K@120Hz 高刷显示器** | ✅ 完美 | Type-C DP-Alt → HDMI **`2560×1440@120Hz` 30-bit**（Stage 6M 解锁 Tiger Lake Dekel PHY **HBR3 8.1 Gbps**，2-Lane 拓展坞实测首试握手成功；可与内置 OLED 双屏并行；**实测彻底拔掉 Type-C 拓展坞冷重启进 macOS 后插上秒认**） |
+| **内置 OLED 亮度调节** | ✅ 完美 | 原生 12-bit MIPI DCS `0x51` 双路 LP 长包调光，带 `0x0040..0x0FFF` 防黑屏保底、双路自旋锁、开机前 12 帧避让、Stage 6L 修正 `0x6B0D0` 信用位域（`bits 7:0 / 15:8`），以及 **25ms/40ms 等待超时即安全放弃** |
+| **内置 4 扬声器 + 3.5mm + 麦克风** | ✅ 完美 | `VoodooHDA 3.6.8`（Tahoe 26.5 SDK 版，装于 `/Library/Extensions/`）驱动 Conexant `CX11970`（`14f1:20d0`）；Stage 4Z+5B 内核无浮点整数重映射 4 声道 `[L, R, 0, 0] → [L, L, R, R]`（实测 1/2 左、3/4 右真立体声），并跳过易因核显 `PG2` 掉电引发 `HDAS 60s` 死锁的 `cad=2` |
+| **CPU 动态功耗墙控制** | ✅ 完美 | 500ms EC `0x45 = 0x01` 喂狗解除 4.7W PL1 锁频 + Stage 6N `DRCPowerControl`（同步维护 `MSR 0x610` + `MCHBAR 0x59A0`，免密 `6W/8W/10W/15W/20W/Auto` 档位与 `DRCPowerBar.app` 顶栏遥测） |
+| **原装磁吸键盘 + 多媒体键** | ✅ 完美 | 根治 `12d1:10b8` 在 macOS 下的 `SET_FEATURE(DEVICE_REMOTE_WAKEUP)` 静默 Bug，并原位修复 HID 描述符 `25 FF -> 25 7F` |
+| **原装磁吸触控板（5 指 PTP）** | ✅ 完美 | 内核发布 `DRCTrackpadNub` 桥接 `VoodooInput 1.1.7`，挂载原生 `AppleMultitouchTrackpadHIDEventDriver`（真 Magic Trackpad 2 协议）：完整系统设置触控板面板、原版 MacBook 加速度/惯性滚动/缩放/三四指手势 |
+| **内置触摸屏** | ✅ 完美 | IF0 描述符重塑为原生 Absolute Mouse + 垂直/水平滚动（`RID 0x0E`），保留原 `RID 0x08` 手写笔集合：单指精准点击/拖动，双指上下左右翻页滚动 |
+| **USB 控制器 & 端口定制** | ✅ 完美 | `00:14.0` (`8086:A0ED`) 运行原生 `AppleIntelICLUSBXHCI` + `DRC-USBMap-Tahoe.kext` + 升级版 `SSDT-XOSI.aml` (`Windows 2021`) |
+| **原生 Wi-Fi / 蓝牙** | ✅ 完美 | Intel AX201：`laobamac/itlwm` `AirportItlwm.kext v2.4.0`（Tahoe 专用版，原生控制中心 Wi-Fi + 私有无线局域网地址，零 HeliPort / 零 OCLP 补丁）+ `BlueToolFixup 2.7.3` / `IntelBTPatcher 2.5.0` / `IntelBluetoothFirmware 2.5.0` |
+| **内置 NVMe rEFInd 独立引导** | ✅ 完美 | 内置 ESP `/dev/disk0s1` 部署精简 `EFI/OC`（35 MiB）+ `rEFInd-nils-main` 单图标 macOS 启动项，彻底摆脱 U 盘 |
+| **已知边界（硬件/系统限制）** | ⚠️ 已记录 | 原生 `Music.app` 在线 Apple Music 流媒体因纯 Intel 核显缺少 Apple CSME FairPlay 4.x 密钥报 `-15842`（Chrome/Edge 打开 `music.apple.com` 安装 PWA 或使用 Cider 完美替代）；2-Lane 无 DSC 上限为 2K@120Hz（换 4-Lane 线可上 144Hz） |
+
+---
+
+## 二、核心技术突破摘要（Stage 6M）
+
+1. **双通道 Command-Mode MIPI DSI OLED 驱动、息屏唤醒与零花屏/零死锁终极加固（`src/kern_xe.cpp`）**
+   - **根治 DBUF 重叠导致 `DSL=0x24..0x47` 锁死白屏（Stage 6K）**：UEFI 启动时 `PLANE_BUF_CFG_1A (0x7027C)` 占用 DBUF 块 `0..681`（`0x02A90000`），macOS 将其移至 `40..1023`（`0x03FF0028`），但须待首个 VBlank 把 `PLANE_SURFLIVE_1A (0x701AC)` 锁存为非 0 后才释放 `0..39` 块。Stage 6K 在 `0x701AC == 0` 期间强制 `CUR_BUF_CFG_A (0x7017C) = 0` 并暂缓启用 `CUR_CTL_A (0x70080)`，待首帧锁存后自动无冲突分配 `0..39` 块并恢复硬件光标。
+   - **尊重 UEFI 原生 60Hz 主从周期刷帧 & 正确 `DPCLKA` 时钟（Stage 6G + 6J）**：UEFI 主路 `0x6B034 = 0x20000001`（Bit 29 周期刷新 ON）、从路 `0x6B834 = 0x00000001`（自动跟随）。`drcKickDSIFrame()` 不再向传输中的 `0x6B034/0x6B834` 盲砸 Bit 31 (`0x80000000`) 或碰从路 `0x6B834`（仅主路 Bit 29 丢失时兜底恢复 `0x20000000`），并清零 `DPCLKA_CFGCR0 (0x164280)` 位 `11:10`（`DDI_A/B_CLK_OFF = 00 → 0x01E17000`）。
+   - **精准 `wrapTGLRunAUX` 零花屏拦截 + 安全 LP 亮度锁（Stage 6I + 6L）**：保留 `AppleIntelPowerWell` 电源域引用计数完整，仅在 `wrapTGLRunAUX` 拦截 `DDI 0/1` 使 `0x64010` 写入清零；修正 `DSI_CMD_TX_FREE (0x6B0D0/0x6B8D0 = 0x00001040)` 的信用位域为 `bits 7:0`（payload）与 `bits 15:8`（header）；`drcSendDSILevel12` 锁失败或等待 `25 ms`（息屏/唤醒 `40 ms`）仍忙时安全放弃，且跳过开机前 12 次翻转的背光风暴。
+   - **解锁 Type-C DP-Alt HBR3 8.1 Gbps 高刷（Stage 6M，`src/kern_tgl_port_map.hpp` + `src/kern_xe.cpp`）**：补齐 `TGLDPAltSignal::program` 与 `wrapTGLSignalLevels` / `wrapTGLPortWriteReg` 漏放行的 `rate == 30`（HBR3 `0x1E`，沿用 Linux `tgl_dkl_phy_trans_dp_hbr2` 摆幅表），2-Lane USB-C 拓展坞一次成功握手 HBR3（12.96 Gbps），直接解锁 **`2560×1440@120Hz`**。
+   - **OLED 0-nit 真黑息屏与秒亮唤醒（Stage 6A-fix）**：全部 5 个显示电源 Hook 严格受 `drcFlipDiag[0] >= 12U` 门禁保护，息屏仅发 DCS `0x51 = 0x0000` 熄灭发光像素而不拆解 DSI PHY/TE/Pipe A，唤醒毫秒级亮屏且 `GPURestart = 0`。
+   - 强制保活 `PWR_WELL_CTL_DDI`（`0x45450/0x45454 |= 0x0A`）、屏蔽 `DDI_BUF_CTL_A/B`（`0x64000`/`0x64100`）及 Combo PHY A/B，禁用 Pipe A FBC（`0x43208`）与 Async Flip（`0x70180`）。
+
+2. **原生 macOS Tahoe 26 Wi-Fi（Stage 6G）**
+   - 切换至 `laobamac/itlwm` 的 **`AirportItlwm.kext v2.4.0`**（Tahoe 26 专用目标，`MinKernel=25.0.0`, `MaxKernel=25.99.99`），原生接管控制中心 Wi-Fi 扫描与私有无线局域网地址，无需 HeliPort、无需 OCLP Root Patch，与原蓝牙栈（`BlueToolFixup 2.7.3` + `IntelBTPatcher 2.5.0` + `IntelBluetoothFirmware 2.5.0`）稳定共存。
+
+2. **华为 `12d1:10b8`（USB `HS02`）全栈输入设备修复**
+   - **USB 协议层**：通过 macOS `XHC20` 全量抓包查明，macOS 在 `SET_CONFIGURATION(1)` 后立即发送 `SET_FEATURE(DEVICE_REMOTE_WAKEUP)`（`00 03 01 00`）会触发华为 MCU 静默。Hook `IOUSBHostDevice::deviceRequest` 全部重载，将其原地改写为 `CLEAR_FEATURE(DEVICE_REMOTE_WAKEUP)`（`00 01 01 00`），拦截 `SET_PROTOCOL` 并重放 Linux `usbmon` 初始化序列（含 `GET_REPORT 0x09` 与 `SET_REPORT 0x0A=3 / 0x0B=3`）。
+   - **HID 描述符层**：Hook `IOHIDDevice::parseReportDescriptor`，修复 IF2（679B）`15 00 25 FF -> 15 00 25 7F` 溢出并升级 `RID 0x0C` 兜底滑轮；将 IF0（483B）重塑为 194B 纯净 `RID 0x0E` Absolute Pointer + Wheel + AC Pan + 原 `RID 0x08` Stylus。
+   - **多点触控与触屏转译**：发布 `DRCTrackpadNub` 匹配已启用的 `VoodooInput 1.1.7`（消息号 `0x3039`、`0x38` 字节 `Transducer` 结构），将 IF2 `RID 0x07` 5 指 PTP 坐标直通原生 `AppleMultitouchTrackpadHIDEventDriver`；IF0 `RID 0x01` 在回调中原地零分配覆写 `report->writeBytes` 输出 `RID 0x0E` 点击/拖拽/双指滚动。
+
+3. **Tahoe 26 声卡与 4 扬声器真立体声内核重映射（Stage 4Z + 5B）**
+   - macOS Tahoe 26 已彻底移除 `AppleHDA.kext`，采用 `VoodooHDA 3.6.8`（Tahoe 26.5 SDK 编译版）安装至 `/Library/Extensions/VoodooHDA.kext`（链接 `SystemKernelExtensions.kc` 中的 `IOAudioFamily.kext`），识别 `Codec #0: Conexant 14f1:20d0`（4 扬声器 + 3.5mm 耳机 + 麦克风）。
+   - **4 扬声器声道重映射**：实测本机物理接线为 `Ch1+2 = 左声道`（DAC 34 / Pin 29）、`Ch3+4 = 右声道`（DAC 35 / Pin 38）。在 `kern_xe.cpp` 通过 Lilu hook `VoodooHDAEngine::clipOutputSamples`，使用纯整数 `uint32_t` 位拷贝（零 FPU/XMM 风险）将 CoreAudio 立体声 `[L, R, 0, 0]` 实时重映射为 `[L, L, R, R]`，四只扬声器满功率真立体声输出。
+   - **根治 `cad=2` 死锁**：Hook `VoodooHDADevice::probeCodec` 跳过核显 `PG2` 电源域内的 `Codec #2`（`Intel 8086:2812`），根除开机无外接显示器时 `TIMEOUT cad=2` → `pinSense=0xFFFFFFFF` → `HDAS busy timeout (60s)` 拖死 `WindowServer` 的竞态 Bug。
+
+---
+
+## 三、目录结构与安装说明
+
+- `EFI/`：精简脱敏版 OpenCore 引导配置与驱动（**Stage 6N**，`35 MiB`，`WhateverXe` SHA-256 `d7b165d247a6c4ed...`，`AirportItlwm v2.4.0` Tahoe；三码已替换为占位符）
+- `extra_kexts/VoodooHDA.kext/`：需手动安装到 macOS `/Library/Extensions/` 的声卡驱动（不可放入 `OC/Kexts/`）
+- `tools/DRCPowerBar/`：菜单栏功耗墙切换与实时遥测面板源码（配合 Stage 6N `DRCPowerControl`）
+- `src/kern_xe.cpp` & `src/kern_tgl_port_map.hpp`：Stage 6N 完整自研补丁源码（基于 `WhateverXe 0.8.6`）
+- `src/SSDT-XOSI.dsl`：支持至 `"Windows 2021"` 的 `_OSI` 伪装补丁源码
+- `FINAL_REPORT.md`：项目终极验收报告（完整架构、硬件根因、真机对比图、边界记录与防回归红线）
+- `upstream_wxe/`：可直接提交给 `b00t0x/WhateverXe` 与 `WhateverXe-Graphics` 上游的英文 PR/Issue 文档、SVG 架构图、脱敏真机图及已校验 `git apply` 的 `01_tgl_dekel_hbr3.patch`
+
+### 安装步骤（首次装机必做）
+1. **填写三码（重要）**：公开版 `EFI/OC/config.plist` 中的 `SystemSerialNumber`、`MLB`、`SystemUUID`、`ROM` 已脱敏为占位符，首次使用请用 [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) 生成 `MacBookPro16,2` 三码填入；
+2. 将 `EFI/` 复制到引导盘 ESP 分区并启动进入 macOS；
+3. 将 `extra_kexts/VoodooHDA.kext` 安装至 `/Library/Extensions/` 并重建内核缓存：
+   ```bash
+   sudo cp -R VoodooHDA.kext /Library/Extensions/
+   sudo chown -R root:wheel /Library/Extensions/VoodooHDA.kext
+   sudo chmod -R 755 /Library/Extensions/VoodooHDA.kext
+   sudo kmutil install --update-all --check-rebuild
+   ```
+4. 打开 **系统设置 → 隐私与安全性** 点击允许加载 `VoodooHDA` 后重启，声音输出选择 `4CH (Green+Black Rear)` 即可享受 4 扬声器真立体声。
+
+---
+
+## 四、交叉编译注意事项（Linux → macOS Kext）
+
+在交叉编译机编译 `WhateverXe.kext` 时必须确保消除 `___cxa_atexit` 未定义符号（否则 OpenCore 注入报 `RIP-relative overflow`）：
+
+```bash
+cd /home/vm/macos-kext-dev/WhateverXe_086
+export PATH="/home/vm/macos-kext-dev/bin:/home/vm/macos-kext-dev/toolchain/bin:$PATH"
+python3 tools/build.py --release --output build/RELEASE
+x86_64-apple-darwin-nm -u build/RELEASE/WhateverXe.kext/Contents/MacOS/WhateverXe | grep -i cxa && exit 1 || echo "CLEAN: ZERO CXA SYMBOLS!"
+```
+
+详细踩坑记录与防回归硬性约束请先阅读 [`FINAL_REPORT.md`](FINAL_REPORT.md) 第四节。

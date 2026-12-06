@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 410" width="980" height="410" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, monospace">
+  <rect width="980" height="410" rx="14" fill="#0d1117"/>
+  <text x="30" y="38" fill="#e6edf3" font-size="19" font-weight="700">Tiger Lake-UP4 (0x9A40) — Dual-Link Command-Mode MIPI DSI + TC1 Dekel HBR3 Architecture</text>
+  <text x="30" y="59" fill="#8b949e" font-size="12.5">Huawei MateBook E 2022 (DRC-WXX) · macOS Tahoe 26.7.3 · WhateverXe 0.8.6 + Display12 DSI &amp; HBR3 Fixes</text>
+
+  <!-- PIPE A: INTERNAL OLED -->
+  <rect x="24" y="80" width="932" height="158" rx="10" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="42" y="105" fill="#79c0ff" font-size="14" font-weight="700">PIPE A — Internal 12.6" Dual-Link Command-Mode MIPI DSI OLED (2560×1600 @ 60 Hz, 30-Bit HiDPI)</text>
+
+  <rect x="42" y="120" width="230" height="100" rx="8" fill="#0d1117" stroke="#30363d"/>
+  <text x="54" y="141" fill="#e6edf3" font-size="12" font-weight="700">Plane 1A + Cursor A</text>
+  <text x="54" y="160" fill="#8b949e" font-size="11">• Y-Tiled 30-bit (0x82001000)</text>
+  <text x="54" y="177" fill="#8b949e" font-size="11">• FBC OFF (0x43208)</text>
+  <text x="54" y="194" fill="#8b949e" font-size="11">• Async Flip OFF (0x70180)</text>
+  <text x="54" y="211" fill="#56d364" font-size="11">• 0x701AC DBUF Guard ON</text>
+
+  <line x1="274" y1="170" x2="312" y2="170" stroke="#58a6ff" stroke-width="2"/>
+  <polygon points="312,165 322,170 312,175" fill="#58a6ff"/>
+
+  <rect x="324" y="120" width="290" height="100" rx="8" fill="#0d1117" stroke="#30363d"/>
+  <text x="336" y="141" fill="#e6edf3" font-size="12" font-weight="700">DSI0 (Master) + DSI1 (Slave)</text>
+  <text x="336" y="160" fill="#8b949e" font-size="11">• 0x6B034 = 0x20000000 (60Hz TE Periodic)</text>
+  <text x="336" y="177" fill="#8b949e" font-size="11">• 0x6B834 = 0x00000000 (Auto-Follow)</text>
+  <text x="336" y="194" fill="#8b949e" font-size="11">• DPCLKA 0x164280 = 0x01E17000 (CLK ON)</text>
+  <text x="336" y="211" fill="#d2a8ff" font-size="11">• wrapTGLRunAUX blocks DDI 0/1 (0x64010)</text>
+
+  <line x1="616" y1="170" x2="654" y2="170" stroke="#58a6ff" stroke-width="2"/>
+  <polygon points="654,165 664,170 654,175" fill="#58a6ff"/>
+
+  <rect x="666" y="120" width="272" height="100" rx="8" fill="#0d1117" stroke="#30363d"/>
+  <text x="678" y="141" fill="#e6edf3" font-size="12" font-weight="700">Dual-Link OLED Panel</text>
+  <text x="678" y="160" fill="#8b949e" font-size="11">• DSI0: X = 0..1279 · DSI1: 1280..2559</text>
+  <text x="678" y="177" fill="#8b949e" font-size="11">• 12-bit MIPI DCS 0x51 LP Backlight</text>
+  <text x="678" y="194" fill="#8b949e" font-size="11">• 0x6B0D0 = 0x1040 (bits 7:0 / 15:8)</text>
+  <text x="678" y="211" fill="#56d364" font-size="11">• Sleep: DCS 0x51=0x0000 (True 0-nit)</text>
+
+  <!-- PIPE B: EXTERNAL TYPE-C DP-ALT HBR3 -->
+  <rect x="24" y="256" width="932" height="132" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="42" y="281" fill="#56d364" font-size="14" font-weight="700">PIPE B — External USB-C DP-Alt → HDMI (2560×1440 @ 120.00 Hz, 30-Bit, Cold-Unplugged Hotplug)</text>
+
+  <rect x="42" y="296" width="280" height="76" rx="8" fill="#0d1117" stroke="#30363d"/>
+  <text x="54" y="317" fill="#e6edf3" font-size="12" font-weight="700">TC1 / DDI4 + FIA + North HPD</text>
+  <text x="54" y="336" fill="#8b949e" font-size="11">• DFLEXDPSP 0x1638A0 = 0x00001033</text>
+  <text x="54" y="353" fill="#8b949e" font-size="11">• DE_HPD_ISR 0x44470 = 0x00010000</text>
+  <text x="54" y="366" fill="#56d364" font-size="10.5">• Autonomous EC/PD + IOM (No UCSI/TBT)</text>
+
+  <line x1="324" y1="334" x2="362" y2="334" stroke="#3fb950" stroke-width="2"/>
+  <polygon points="362,329 372,334 362,339" fill="#3fb950"/>
+
+  <rect x="374" y="296" width="276" height="76" rx="8" fill="#0d1117" stroke="#30363d"/>
+  <text x="386" y="317" fill="#e6edf3" font-size="12" font-weight="700">Dekel PHY HBR3 (rate == 30)</text>
+  <text x="386" y="336" fill="#8b949e" font-size="11">• 8.1 Gbps × 2 Lanes = 12.96 Gbps net</text>
+  <text x="386" y="353" fill="#8b949e" font-size="11">• Linux tgl_dkl_phy_trans_dp_hbr2</text>
+  <text x="386" y="366" fill="#56d364" font-size="10.5">• CDCLK = 652.8 MHz (0x00380518)</text>
+
+  <line x1="652" y1="334" x2="690" y2="334" stroke="#3fb950" stroke-width="2"/>
+  <polygon points="690,329 700,334 690,339" fill="#3fb950"/>
+
+  <rect x="702" y="296" width="236" height="76" rx="8" fill="#0d1117" stroke="#30363d"/>
+  <text x="714" y="317" fill="#e6edf3" font-size="12" font-weight="700">External 2K@120Hz Monitor</text>
+  <text x="714" y="336" fill="#8b949e" font-size="11">• 2560×1440 @ 120.00 Hz</text>
+  <text x="714" y="353" fill="#8b949e" font-size="11">• 30-Bit RGB (ARGB2101010)</text>
+  <text x="714" y="366" fill="#56d364" font-size="10.5">• 1st-Try Link Train (0x00000000)</text>
+</svg>
