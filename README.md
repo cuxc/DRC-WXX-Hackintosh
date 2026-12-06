@@ -31,7 +31,7 @@
 | **USB 控制器 & 端口定制** | ✅ 完美 | `00:14.0` (`8086:A0ED`) 运行原生 `AppleIntelICLUSBXHCI` + `DRC-USBMap-Tahoe.kext` + 升级版 `SSDT-XOSI.aml` (`Windows 2021`) |
 | **原生 Wi-Fi / 蓝牙** | ✅ 完美 | Intel AX201：`laobamac/itlwm` `AirportItlwm.kext v2.4.0`（Tahoe 专用版，原生控制中心 Wi-Fi + 私有无线局域网地址，零 HeliPort / 零 OCLP 补丁）+ `BlueToolFixup 2.7.3` / `IntelBTPatcher 2.5.0` / `IntelBluetoothFirmware 2.5.0` |
 | **内置 NVMe rEFInd 独立引导** | ✅ 完美 | 内置 ESP `/dev/disk0s1` 部署精简 `EFI/OC`（35 MiB）+ `rEFInd-nils-main` 单图标 macOS 启动项，彻底摆脱 U 盘 |
-| **已知边界（硬件/系统限制）** | ⚠️ 已记录 | 原生 `Music.app` 在线 Apple Music 流媒体因纯 Intel 核显缺少 Apple CSME FairPlay 4.x 密钥报 `-15842`（Chrome/Edge 打开 `music.apple.com` 安装 PWA 或使用 Cider 完美替代）；2-Lane 无 DSC 上限为 2K@120Hz（换 4-Lane 线可上 144Hz） |
+| **已知边界（硬件/系统限制）** | ⚠️ 已记录 | ① 内置 MIPI DSI 接管瞬间仍会短暂花屏/白屏（进度条走完自动恢复），若开启 `-v` 关机切回命令行时显示仍会花屏（纯视觉瑕疵，不影响正常开关机与日常使用）；② 原生 `Music.app` 在线 Apple Music 流媒体因纯 Intel 核显缺少 Apple CSME FairPlay 4.x 密钥报 `-15842`（Chrome/Edge 打开 `music.apple.com` 安装 PWA 或使用 Cider 完美替代）；③ 2-Lane 无 DSC 上限为 2K@120Hz（换 4-Lane 线可上 144Hz） |
 
 ---
 

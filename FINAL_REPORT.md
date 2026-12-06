@@ -23,7 +23,7 @@
 | **4 扬声器 + 耳机 + 麦克风** | ✅ 完美 | `VoodooHDA 3.6.8`（Tahoe 26.5 SDK 版，装于 `/Library/Extensions/`）驱动 `CX11970`；内核纯整数 4 声道重映射 `[L, R, 0, 0] → [L, L, R, R]`（真立体声），并跳过 `cad=2` 根治 60s `HDAS` 死锁 |
 | **原装磁吸键盘 / 触控板 / 触屏** | ✅ 完美 | USB 层修复 `12d1:10b8` 远程唤醒静默 Bug；HID 层修复描述符溢出；内核 `DRCTrackpadNub` 桥接 `VoodooInput 1.1.7` 挂载原生 `AppleMultitouchTrackpadHIDEventDriver`（真 Magic Trackpad 2 协议 + 5 指手势）；触屏支持精准点击/拖拽/双指四向滚动 |
 | **动态功耗墙 & 监控面板** | ✅ 完美 | 500 ms EC `0x45 = 0x01` 喂狗解除 4.7 W 锁频 + Stage 6N `DRCPowerControl`（同步维护 `MSR 0x610` + `MCHBAR 0x59A0`，免密 `6W/8W/10W/15W/20W/Auto` 档位）+ `/Applications/DRCPowerBar.app` 顶栏实时遥测 |
-| **已知硬件/系统级边界** | ⚠️ 明确记录 | 1. **原生 `Music.app` 在线 Apple Music 流媒体**：纯 Intel 核显（无 Apple T2 / 无 AMD 独显）缺少 Intel CSME 熔断的苹果 FairPlay 4.x 根密钥，报错 `-15842`（Chrome/Edge 打开 `music.apple.com` 安装 PWA 或用 Cider 走 Widevine 软解可 100% 完美听歌；本地无加密音频原生正常）。<br>2. **2-Lane 拓展坞 144 Hz 无 DSC**：无 DSC 下 2-Lane HBR3 净带宽 `12.96 Gbps`，macOS 最低 8-bit RGB 的数学上限为 `2560×1440@120Hz`（`11.60 Gbps`）；换用 4-Lane Type-C→DP/HDMI 线即可上 144 Hz。 |
+| **已知硬件/系统级边界** | ⚠️ 明确记录 | 1. **内置 MIPI DSI 交接瞬间 & `-v` 关机命令行外观瑕疵**：开机核显驱动接管内屏那一瞬间仍会短暂花屏/白屏，进度条走完即自动恢复正常；若开启 `-v` 啰嗦模式，关机退出桌面切回内核线性控制台时因平面仍停留在 Y-Tile 格式会出现竖条花屏（仅影响视觉，关机/重启本身正常，关闭 `-v` 无感知）。<br>2. **原生 `Music.app` 在线 Apple Music 流媒体**：纯 Intel 核显（无 Apple T2 / 无 AMD 独显）缺少 Intel CSME 熔断的苹果 FairPlay 4.x 根密钥，报错 `-15842`（Chrome/Edge 打开 `music.apple.com` 安装 PWA 或用 Cider 走 Widevine 软解可 100% 完美听歌；本地无加密音频原生正常）。<br>3. **2-Lane 拓展坞 144 Hz 无 DSC**：无 DSC 下 2-Lane HBR3 净带宽 `12.96 Gbps`，macOS 最低 8-bit RGB 的数学上限为 `2560×1440@120Hz`（`11.60 Gbps`）；换用 4-Lane Type-C→DP/HDMI 线即可上 144 Hz。 |
 
 ---
 
@@ -63,9 +63,9 @@
 
 **修复后（Stage 6N 内置 12.6" `2560×1600@60Hz` 双通道 MIPI DSI OLED 满血点亮实拍）：**
 
-| macOS Tahoe 锁屏界面（零花屏冷/热启直达） | 关于本机（`Intel Iris Xe 1536 MB` + `12.6-inch 2560 × 1600`） |
-|---|---|
-| ![Working macOS Tahoe Lock Screen](upstream_wxe/images/fig4_dsi_lockscreen_working.jpg) | ![macOS Tahoe About Screen](upstream_wxe/images/fig5_dsi_about_tahoe_2560x1600.jpg) |
+| macOS Tahoe 锁屏界面（冷/热启进度条走完直达） | 关于本机（`Intel Iris Xe 1536 MB` + `12.6-inch 2560 × 1600`） | 已知外观瑕疵：开启 `-v` 关机切回线性控制台时的 Y-Tile 条纹 |
+|---|---|---|
+| ![Working macOS Tahoe Lock Screen](upstream_wxe/images/fig4_dsi_lockscreen_working.jpg) | ![macOS Tahoe About Screen](upstream_wxe/images/fig5_dsi_about_tahoe_2560x1600.jpg) | ![Verbose Shutdown Console Y-Tile Glitch](upstream_wxe/images/fig8_dsi_shutdown_verbose_ytile_glitch.jpg) |
 
 ---
 

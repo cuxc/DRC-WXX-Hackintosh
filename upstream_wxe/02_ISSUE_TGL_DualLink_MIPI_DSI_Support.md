@@ -25,7 +25,7 @@
 
 `WhateverXe` currently supports internal MIPI DSI panels on Display13 platforms (Alder Lake-N / Raptor Lake-U, e.g. MiniBook X N100/U300), while Tiger Lake (`Display12`, `0x9A40`) currently assumes an internal eDP panel on Combo DDI A.
 
-On Tiger Lake tablets/2-in-1s with a **Dual-Link Command-Mode MIPI DSI OLED panel** (such as the Huawei MateBook E 2022 `DRC-WXX`), we successfully achieved full **30-bit Retina HiDPI (`2560x1600 @ 60 Hz`), Metal 2 acceleration, zero-glitch cold/warm boot, native 12-bit MIPI DCS backlight control, true 0-nit display sleep/wake, and simultaneous external 2K@120Hz DP-Alt output** on macOS 26.7.3.
+On Tiger Lake tablets/2-in-1s with a **Dual-Link Command-Mode MIPI DSI OLED panel** (such as the Huawei MateBook E 2022 `DRC-WXX`), we successfully achieved full **30-bit Retina HiDPI (`2560x1600 @ 60 Hz`), Metal 2 acceleration, reliable cold/warm boot (only a brief transient flash at initial framebuffer handoff before the progress bar finishes), native 12-bit MIPI DCS backlight control, true 0-nit display sleep/wake, and simultaneous external 2K@120Hz DP-Alt output** on macOS 26.7.3.
 
 Below is the verified register-level hardware specification and the **five Display12-specific invariants** required to bring up Tiger Lake Dual-Link Command-Mode MIPI DSI cleanly without breaking `AppleIntelTGLGraphicsFramebuffer` or `AppleIntelPowerWell`.
 
@@ -126,13 +126,19 @@ At UEFI → macOS handoff (before `AppleIntelTGLGraphicsFramebuffer` mutates dis
 
 ---
 
-## 3. Verified Working Result on Internal Dual-Link MIPI DSI OLED
+## 3. Verified Working Result & Known Remaining Cosmetic Issues
 
-With all five invariants applied on `WhateverXe 0.8.6` + `WhateverXe-Graphics 0.4.5`, the internal 12.6" `2560x1600 @ 60 Hz` Dual-Link Command-Mode MIPI DSI OLED boots cleanly on every cold/warm reboot with full Metal 2 acceleration (`Intel Iris Xe Graphics 1536 MB`), 30-bit Retina HiDPI, zero glitches, and zero `gpuRestart`:
+With all five invariants applied on `WhateverXe 0.8.6` + `WhateverXe-Graphics 0.4.5`, the internal 12.6" `2560x1600 @ 60 Hz` Dual-Link Command-Mode MIPI DSI OLED boots reliably on every cold/warm reboot with full Metal 2 acceleration (`Intel Iris Xe Graphics 1536 MB`), 30-bit Retina HiDPI, and zero `gpuRestart`:
 
 | macOS Tahoe Lock Screen (`2560×1600@60Hz` Dual-Link MIPI DSI) | System Settings → About (`Iris Xe 1536 MB` + `12.6-inch 2560 × 1600`) |
 |---|---|
 | ![Working macOS Tahoe Lock Screen on MIPI DSI OLED](images/fig4_dsi_lockscreen_working.jpg) | ![macOS Tahoe About on 12.6-inch 2560x1600 Built-in Retina Display](images/fig5_dsi_about_tahoe_2560x1600.jpg) |
+
+### Known Remaining Cosmetic Issues (Internal MIPI DSI Only)
+1. **Brief transient glitch / white flash at initial framebuffer handoff**: At the exact moment `AppleIntelTGLGraphicsFramebuffer` takes over Pipe A from UEFI GOP, the internal DSI panel still shows a brief transient glitch/white flash; it recovers automatically as soon as the macOS boot progress bar completes and `WindowServer` flips its first frame.
+2. **Garbled verbose (`-v`) shutdown console**: If booted with `-v`, once `WindowServer` tears down during shutdown and hands back to the kernel's linear text console (`PE_video`), Pipe A's plane tiling/stride remains in the accelerated Y-tile configuration, causing vertical tiled striping on the shutdown text output (cosmetic only; shutdown/reboot completes normally, and does not affect non-verbose boots):
+
+![Internal MIPI DSI -v Shutdown Console Y-Tile Striping](images/fig8_dsi_shutdown_verbose_ytile_glitch.jpg)
 
 ---
 
