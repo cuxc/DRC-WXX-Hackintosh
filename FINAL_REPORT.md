@@ -19,7 +19,7 @@
 | **内置 2560×1600 OLED 屏** | ✅ 完美 | 双通道 Command-Mode MIPI DSI (`DSI0`+`DSI1` / Pipe A)，30-Bit Retina HiDPI (`1280×800`)、60 Hz、零延迟硬件光标；冷/热重启 100% 零花屏、零 `DSL=0x24..0x47` 锁死白屏 |
 | **OLED 亮度调节与 0-nit 息屏** | ✅ 完美 | 12-bit MIPI DCS `0x51` 双路 LP 长包调光（含 `0x6B0D0` 信用位域修正与超时安全放弃）；系统滑块 + 快捷键顺滑调节；息屏下发 `0x51 = 0x0000` 实现真 0-nit 纯黑省电，唤醒秒亮零重启 |
 | **外接显示器 & 热插拔** | ✅ 完美 | Type-C DP-Alt → HDMI **`2560×1440 @ 120.00Hz`（30-Bit Color, HBR3 8.1 Gbps × 2 Lane）**；实测**彻底拔掉 Type-C 拓展坞冷重启进 macOS 后插上秒认**，与内置 OLED 双屏并行 |
-| **原生 Wi-Fi & 蓝牙** | ✅ 完美 | `AirportItlwm.kext v2.4.0`（Tahoe 26 专用版，原生控制中心 Wi-Fi + 私有地址，免 HeliPort、免 OCLP Root Patch）；蓝牙 `BlueToolFixup 2.7.3` + `IntelBTPatcher 2.5.0` + `IntelBluetoothFirmware 2.5.0`（支持蓝牙耳机 A2DP 音频） |
+| **原生 Wi-Fi & 蓝牙** | ✅ 完美 | `AirportItlwm.kext v2.4.0`（Tahoe 26 专用版，原生控制中心 Wi-Fi + 私有地址，免 HeliPort、免 OCLP Root Patch）；蓝牙 `BlueToolFixup 2.7.3` + `IntelBTPatcher 2.5.4` + `IntelBluetoothFirmware 2.5.4` + 2 字节补丁版 `WhateverXe`（BLE 鼠标睡眠唤醒/空闲断开后自动加密回连，无需删除重配；详见 [`BLUETOOTH-FIX.md`](BLUETOOTH-FIX.md)） |
 | **4 扬声器 + 耳机 + 麦克风** | ✅ 完美 | `VoodooHDA 3.6.8`（Tahoe 26.5 SDK 版，装于 `/Library/Extensions/`）驱动 `CX11970`；内核纯整数 4 声道重映射 `[L, R, 0, 0] → [L, L, R, R]`（真立体声），并跳过 `cad=2` 根治 60s `HDAS` 死锁 |
 | **原装磁吸键盘 / 触控板 / 触屏** | ✅ 完美 | USB 层修复 `12d1:10b8` 远程唤醒静默 Bug；HID 层修复描述符溢出；内核 `DRCTrackpadNub` 桥接 `VoodooInput 1.1.7` 挂载原生 `AppleMultitouchTrackpadHIDEventDriver`（真 Magic Trackpad 2 协议 + 5 指手势）；触屏支持精准点击/拖拽/双指四向滚动 |
 | **动态功耗墙 & 监控面板** | ✅ 完美 | 500 ms EC `0x45 = 0x01` 喂狗解除 4.7 W 锁频 + Stage 6N `DRCPowerControl`（同步维护 `MSR 0x610` + `MCHBAR 0x59A0`，免密 `6W/8W/10W/15W/20W/Auto` 档位）+ `/Applications/DRCPowerBar.app` 顶栏实时遥测 |
@@ -91,6 +91,7 @@
 - **华为 `12d1:10b8` 磁吸套件**：USB 层原地改写 `SET_FEATURE(DEVICE_REMOTE_WAKEUP)` 为 `CLEAR_FEATURE` 并重放 Linux `usbmon` 初始化序列；HID 层修复描述符溢出（`25 FF → 25 7F`）并重塑 IF0 触屏；发布 `DRCTrackpadNub` 桥接 `VoodooInput 1.1.7` 接入原生 `AppleMultitouchTrackpadHIDEventDriver`。
 - **Tahoe 26 声卡 (`VoodooHDA 3.6.8`)**：安装于 `/Library/Extensions/` 适配 Tahoe 移除 `AppleHDA` 的变更；Hook `VoodooHDAEngine::clipOutputSamples` 无浮点整数重映射 4 扬声器 `[L,R,0,0] → [L,L,R,R]`；Hook `VoodooHDADevice::probeCodec` 跳过 `cad=2` 根治开机 60 秒 `HDAS` 死锁。
 - **原生 Tahoe Wi-Fi (`AirportItlwm v2.4.0`)**：免 HeliPort、免 OCLP 根补丁，直接支持控制中心 Wi-Fi 与私有地址。
+- **蓝牙 BLE 鼠标唤醒/空闲后不回连修复（Intel 蓝牙 2.5.4 + WhateverXe 2 字节补丁）**：`IntelBTPatcher 2.5.0` 缺少 Tahoe 的 LE 事件注入，`bluetoothd` 卡在 `LE_READY_CONNECTION_COMPLETE`、加密报 `STATUS 634` / `reason 762`，只能删设备重配；升级 `IntelBTPatcher` / `IntelBluetoothFirmware` 到 `lshbluesky` 分支 **2.5.4**（合成 `LE PHY Update Complete` / `LE Data Length Change 27/328`）后旧绑定自动回连。2.5.4 路由的 `IOUSBHostInterface::copyPipe` 与 `IOUSBHostPipe::io` 与 Stage 6N 版 `WhateverXe` 的 DRC USB 诊断路由冲突（Lilu `routeMultiple` short-jump panic），对 `WhateverXe` 二进制做 2 字节补丁（偏移 `0x124774`/`0x124798`，符号首字符 `_` → `X`）后共存，`config.plist` 与 boot-args 零改动。
 - **Stage 6N 动态功耗控制**：内核发布 `DRCPowerControl` 与 `DRCPowerTelemetry`（同步写 `MSR 0x610` + `MCHBAR 0x59A0` 并每 500 ms 维持，配合 `EC 0x45 = 0x01`），配套菜单栏程序 `/Applications/DRCPowerBar.app` 实现免密一键切换 `6W / 8W / 10W / 15W / 20W / Auto` 档位与实时功耗/温度监控。
 - **内置 NVMe rEFInd 独立引导**：清理 `/dev/disk0s1` 96 MiB 误触截屏后，将精简 `EFI/OC`（`35 MiB`）写入内置 ESP，并在 `refind.conf` 新增单图标 `menuentry "macOS (OpenCore)"`，彻底摆脱外置 U 盘。
 
@@ -102,6 +103,7 @@
 |---|---|
 | [`FINAL_REPORT.md`](FINAL_REPORT.md) | 本文档：项目终极验收与技术总结报告 |
 | [`README.md`](README.md) | 项目快速总览、安装指南与交叉编译校验命令 |
+| [`BLUETOOTH-FIX.md`](BLUETOOTH-FIX.md) | Intel AX201 蓝牙 BLE 鼠标唤醒不回连的根因、Intel 蓝牙 2.5.4 升级与 WhateverXe 2 字节兼容补丁及验证记录 |
 | [`HANDOVER.md`](HANDOVER.md) | 全过程排障日记、硬件寄存器铁证与防回归硬约束 |
 | [`upstream_wxe/README.md`](upstream_wxe/README.md) | **`WhateverXe` 上游提交指南** |
 | [`upstream_wxe/01_PR_TGL_Dekel_HBR3_81Gbps.md`](upstream_wxe/01_PR_TGL_Dekel_HBR3_81Gbps.md) + [`01_tgl_dekel_hbr3.patch`](upstream_wxe/01_tgl_dekel_hbr3.patch) | 可直接提 PR 的 **TGL Dekel PHY HBR3 (8.1 Gbps)** 干净补丁（含单元测试更新） |
@@ -115,10 +117,11 @@
 
 ## 四、防回归硬性红线（供后续维护参考）
 
-后续如升级 `WhateverXe` 或 macOS 版本，请务必保留以下 6 条经实机反复验证的硬约束：
+后续如升级 `WhateverXe` 或 macOS 版本，请务必保留以下 7 条经实机反复验证的硬约束：
 1. **必须保留 `0x701AC == 0` 光标 DBUF 门禁**（否则热重启会复现 `DSL=0x24..0x47` 锁死白屏）；
 2. **`drcKickDSIFrame()` 严禁写 `0x6B034` Bit 31 (`0x80000000`) 或触碰从路 `0x6B834`**（保持 UEFI 60 Hz 周期刷新 `0x20000000`）；
 3. **仅在 `wrapTGLRunAUX` 拦截 `DDI 0/1`**（勿拦截 `enable/disableAUXPower`，保持 `AppleIntelPowerWell` 引用计数完整）；
 4. **`0x6B0D0 / 0x6B8D0` 信用位域必须为 `bits 7:0` & `bits 15:8`**，且 `drcSendDSILevel12` 超时必须安全放弃、避让开机前 12 帧；
 5. **保留 `DPCLKA_CFGCR0 (0x164280)` 清零位 `11:10`（`0x01E17000`）** 与 **Dekel PHY `rate == 30` (HBR3)**；
-6. **交叉编译后必检 `ZERO CXA SYMBOLS!`**（消除 `___cxa_atexit` 未定义符号，防 OpenCore 注入报 `RIP-relative overflow`）。
+6. **交叉编译后必检 `ZERO CXA SYMBOLS!`**（消除 `___cxa_atexit` 未定义符号，防 OpenCore 注入报 `RIP-relative overflow`）；
+7. **`IntelBTPatcher 2.5.4` 必须搭配 2 字节补丁版 `WhateverXe`**（SHA-256 `d83be8cccfa85d9a…`；若重新编译 WhateverXe，须删除 `src/kern_xe.cpp` 中 `kextDRCHIDPair[1]` 分支的 `copyPipe` / `io` 两条路由，或用 `tools/patch_whateverxe_for_intelbt.py` 重新打补丁），否则 Lilu `routeMultiple` 冲突会开机 panic。

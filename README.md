@@ -2,9 +2,9 @@
 
 > **机型**：HUAWEI MateBook E 2022 (`DRC-WXX`, Intel Core `i5-1130G7` Tiger Lake-UP4, Intel Iris Xe `8086:9A40` 80 EU, BIOS 锁定 60 MB DVMT)  
 > **系统**：macOS Tahoe 26.7.3 (Build `25G342`, Darwin `25.6.0`)  
-> **当前状态**：**Stage 6N + 内置 NVMe rEFInd 独立引导 全功能毕业**（零花屏高可靠双路 OLED + **OLED 0-nit 息屏秒亮** + **外接 2K@120Hz HBR3 高刷 & 真冷启空插热插拔** + **原生 Tahoe 26 Wi-Fi** + 原生亮度 + Stage 6N 动态功耗墙控制 `DRCPowerBar` + 磁吸键盘 + 原生 MacBook 触控板 + 触屏 + 4 扬声器真立体声 & 耳机/麦克风 + 彻底摆脱 U 盘启动）
+> **当前状态**：**Stage 6N + 内置 NVMe rEFInd 独立引导 全功能毕业**（零花屏高可靠双路 OLED + **OLED 0-nit 息屏秒亮** + **外接 2K@120Hz HBR3 高刷 & 真冷启空插热插拔** + **原生 Tahoe 26 Wi-Fi** + **蓝牙 BLE 鼠标唤醒/空闲后自动回连（Intel 蓝牙 2.5.4 + WhateverXe 兼容补丁）** + 原生亮度 + Stage 6N 动态功耗墙控制 `DRCPowerBar` + 磁吸键盘 + 原生 MacBook 触控板 + 触屏 + 4 扬声器真立体声 & 耳机/麦克风 + 彻底摆脱 U 盘启动）
 
-> 📄 **终极验收报告**：[`FINAL_REPORT.md`](FINAL_REPORT.md) · 🚀 **`WhateverXe` 上游提交套装（Patch / PR / Issue）**：[`upstream_wxe/README.md`](upstream_wxe/README.md)
+> 📄 **终极验收报告**：[`FINAL_REPORT.md`](FINAL_REPORT.md) · 🖱️ **蓝牙 BLE 鼠标唤醒不回连修复**：[`BLUETOOTH-FIX.md`](BLUETOOTH-FIX.md) · 🚀 **`WhateverXe` 上游提交套装（Patch / PR / Issue）**：[`upstream_wxe/README.md`](upstream_wxe/README.md)
 
 | 内置 12.6" 2560×1600 MIPI DSI OLED 实拍（macOS Tahoe 26.7.3） | 内置 OLED + 外接 Type-C DP-Alt (`2560×1440@120Hz`) 双屏实拍 |
 |---|---|
@@ -29,7 +29,7 @@
 | **原装磁吸触控板（5 指 PTP）** | ✅ 完美 | 内核发布 `DRCTrackpadNub` 桥接 `VoodooInput 1.1.7`，挂载原生 `AppleMultitouchTrackpadHIDEventDriver`（真 Magic Trackpad 2 协议）：完整系统设置触控板面板、原版 MacBook 加速度/惯性滚动/缩放/三四指手势 |
 | **内置触摸屏** | ✅ 完美 | IF0 描述符重塑为原生 Absolute Mouse + 垂直/水平滚动（`RID 0x0E`），保留原 `RID 0x08` 手写笔集合：单指精准点击/拖动，双指上下左右翻页滚动 |
 | **USB 控制器 & 端口定制** | ✅ 完美 | `00:14.0` (`8086:A0ED`) 运行原生 `AppleIntelICLUSBXHCI` + `DRC-USBMap-Tahoe.kext` + 升级版 `SSDT-XOSI.aml` (`Windows 2021`) |
-| **原生 Wi-Fi / 蓝牙** | ✅ 完美 | Intel AX201：`laobamac/itlwm` `AirportItlwm.kext v2.4.0`（Tahoe 专用版，原生控制中心 Wi-Fi + 私有无线局域网地址，零 HeliPort / 零 OCLP 补丁）+ `BlueToolFixup 2.7.3` / `IntelBTPatcher 2.5.0` / `IntelBluetoothFirmware 2.5.0` |
+| **原生 Wi-Fi / 蓝牙** | ✅ 完美 | Intel AX201：`laobamac/itlwm` `AirportItlwm.kext v2.4.0`（Tahoe 专用版，原生控制中心 Wi-Fi + 私有无线局域网地址，零 HeliPort / 零 OCLP 补丁）+ `BlueToolFixup 2.7.3` / `IntelBTPatcher 2.5.4` / `IntelBluetoothFirmware 2.5.4`（`lshbluesky` 分支，Tahoe BLE 事件注入）+ 2 字节补丁版 `WhateverXe`；BLE 鼠标睡眠唤醒 / 空闲断开后自动加密回连，无需删除重配 |
 | **内置 NVMe rEFInd 独立引导** | ✅ 完美 | 内置 ESP `/dev/disk0s1` 部署精简 `EFI/OC`（35 MiB）+ `rEFInd-nils-main` 单图标 macOS 启动项，彻底摆脱 U 盘 |
 | **已知边界（硬件/系统限制）** | ⚠️ 已记录 | ① 内置 MIPI DSI 接管瞬间仍会短暂花屏/白屏（进度条走完自动恢复），若开启 `-v` 关机切回命令行时显示仍会花屏（纯视觉瑕疵，不影响正常开关机与日常使用）；② 原生 `Music.app` 在线 Apple Music 流媒体因纯 Intel 核显缺少 Apple CSME FairPlay 4.x 密钥报 `-15842`（Chrome/Edge 打开 `music.apple.com` 安装 PWA 或使用 Cider 完美替代）；③ 2-Lane 无 DSC 上限为 2K@120Hz（换 4-Lane 线可上 144Hz） |
 
@@ -46,7 +46,7 @@
    - 强制保活 `PWR_WELL_CTL_DDI`（`0x45450/0x45454 |= 0x0A`）、屏蔽 `DDI_BUF_CTL_A/B`（`0x64000`/`0x64100`）及 Combo PHY A/B，禁用 Pipe A FBC（`0x43208`）与 Async Flip（`0x70180`）。
 
 2. **原生 macOS Tahoe 26 Wi-Fi（Stage 6G）**
-   - 切换至 `laobamac/itlwm` 的 **`AirportItlwm.kext v2.4.0`**（Tahoe 26 专用目标，`MinKernel=25.0.0`, `MaxKernel=25.99.99`），原生接管控制中心 Wi-Fi 扫描与私有无线局域网地址，无需 HeliPort、无需 OCLP Root Patch，与原蓝牙栈（`BlueToolFixup 2.7.3` + `IntelBTPatcher 2.5.0` + `IntelBluetoothFirmware 2.5.0`）稳定共存。
+   - 切换至 `laobamac/itlwm` 的 **`AirportItlwm.kext v2.4.0`**（Tahoe 26 专用目标，`MinKernel=25.0.0`, `MaxKernel=25.99.99`），原生接管控制中心 Wi-Fi 扫描与私有无线局域网地址，无需 HeliPort、无需 OCLP Root Patch，与原蓝牙栈（`BlueToolFixup 2.7.3` + `IntelBTPatcher 2.5.4` + `IntelBluetoothFirmware 2.5.4`）稳定共存。
 
 2. **华为 `12d1:10b8`（USB `HS02`）全栈输入设备修复**
    - **USB 协议层**：通过 macOS `XHC20` 全量抓包查明，macOS 在 `SET_CONFIGURATION(1)` 后立即发送 `SET_FEATURE(DEVICE_REMOTE_WAKEUP)`（`00 03 01 00`）会触发华为 MCU 静默。Hook `IOUSBHostDevice::deviceRequest` 全部重载，将其原地改写为 `CLEAR_FEATURE(DEVICE_REMOTE_WAKEUP)`（`00 01 01 00`），拦截 `SET_PROTOCOL` 并重放 Linux `usbmon` 初始化序列（含 `GET_REPORT 0x09` 与 `SET_REPORT 0x0A=3 / 0x0B=3`）。
@@ -58,13 +58,19 @@
    - **4 扬声器声道重映射**：实测本机物理接线为 `Ch1+2 = 左声道`（DAC 34 / Pin 29）、`Ch3+4 = 右声道`（DAC 35 / Pin 38）。在 `kern_xe.cpp` 通过 Lilu hook `VoodooHDAEngine::clipOutputSamples`，使用纯整数 `uint32_t` 位拷贝（零 FPU/XMM 风险）将 CoreAudio 立体声 `[L, R, 0, 0]` 实时重映射为 `[L, L, R, R]`，四只扬声器满功率真立体声输出。
    - **根治 `cad=2` 死锁**：Hook `VoodooHDADevice::probeCodec` 跳过核显 `PG2` 电源域内的 `Codec #2`（`Intel 8086:2812`），根除开机无外接显示器时 `TIMEOUT cad=2` → `pinSense=0xFFFFFFFF` → `HDAS busy timeout (60s)` 拖死 `WindowServer` 的竞态 Bug。
 
+4. **Intel AX201 蓝牙 BLE 鼠标唤醒/空闲后不回连修复（`BLUETOOTH-FIX.md`）**
+   - **根因**：`IntelBTPatcher 2.5.0`（2026-03）缺少上游针对 Tahoe 的 BLE 事件注入，Intel 固件不上报 `LE PHY Update Complete` / `LE Data Length Change`，`bluetoothd` 的 ready 状态机卡死，加密握手报 `STATUS 634` / `reason 762`，只能删设备重配。升级到 **`IntelBTPatcher` / `IntelBluetoothFirmware` 2.5.4**（`lshbluesky` 分支，2026-12-05）后，合成 LE 事件使旧绑定自动回连成功。
+   - **Lilu 冲突处理**：2.5.4 为注入 LE 事件路由了 `IOUSBHostInterface::copyPipe(unsigned char)` 与 `IOUSBHostPipe::io(…)`，与 Stage 6N 版 `WhateverXe` 的 DRC USB 诊断路由（`src/kern_xe.cpp` `drcProcessHIDKext` → `kextDRCHIDPair[1]` 的 `r3`/`r4`）冲突，触发 `Lilu patcher: … short jump type on a multiroute function` panic。通过对 `WhateverXe` 二进制做 **2 字节补丁**（偏移 `0x124774`、`0x124798`，两条符号名首字符 `_` → `X`，使 `routeMultiple` 找不到符号而放弃这两条诊断路由）解决，`config.plist` 与 boot-args 零改动。补丁可用 `tools/patch_whateverxe_for_intelbt.py` 一键复现与校验。
+
 ---
 
 ## 三、目录结构与安装说明
 
-- `EFI/`：精简脱敏版 OpenCore 引导配置与驱动（**Stage 6N**，`35 MiB`，`WhateverXe` SHA-256 `d7b165d247a6c4ed...`，`AirportItlwm v2.4.0` Tahoe；三码已替换为占位符）
+- `EFI/`：精简脱敏版 OpenCore 引导配置与驱动（**Stage 6N + 蓝牙修复**，`35 MiB`，`WhateverXe` SHA-256 `d83be8cccfa85d9a...`（2 字节兼容补丁版，配合 `IntelBTPatcher 2.5.4`），`AirportItlwm v2.4.0` Tahoe；三码已替换为占位符）
+- `BLUETOOTH-FIX.md`：Intel AX201 蓝牙 BLE 鼠标唤醒/空闲后不回连的根因分析、2.5.4 升级与 WhateverXe 2 字节兼容补丁说明及验证记录
 - `extra_kexts/VoodooHDA.kext/`：需手动安装到 macOS `/Library/Extensions/` 的声卡驱动（不可放入 `OC/Kexts/`）
 - `tools/DRCPowerBar/`：菜单栏功耗墙切换与实时遥测面板源码（配合 Stage 6N `DRCPowerControl`）
+- `tools/patch_whateverxe_for_intelbt.py`：给 Stage 6N 原版 `WhateverXe` 复现 2 字节兼容补丁 / 校验补丁状态的脚本
 - `src/kern_xe.cpp` & `src/kern_tgl_port_map.hpp`：Stage 6N 完整自研补丁源码（基于 `WhateverXe 0.8.6`）
 - `src/SSDT-XOSI.dsl`：支持至 `"Windows 2021"` 的 `_OSI` 伪装补丁源码
 - `FINAL_REPORT.md`：项目终极验收报告（完整架构、硬件根因、真机对比图、边界记录与防回归红线）
