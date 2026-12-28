@@ -2,9 +2,9 @@
 
 > **机型**：HUAWEI MateBook E 2022 (`DRC-WXX`, Intel Core `i5-1130G7` Tiger Lake-UP4, Intel Iris Xe `8086:9A40` 80 EU, BIOS 锁定 60 MB DVMT)  
 > **系统**：macOS Tahoe 26.7.3 (Build `25G342`, Darwin `25.6.0`)  
-> **当前状态**：**Stage 6N + 内置 NVMe rEFInd 独立引导 全功能毕业**（零花屏高可靠双路 OLED + **OLED 0-nit 息屏秒亮** + **外接 2K@120Hz HBR3 高刷 & 真冷启空插热插拔** + **原生 Tahoe 26 Wi-Fi** + **蓝牙 BLE 鼠标唤醒/空闲后自动回连（Intel 蓝牙 2.5.4 + WhateverXe 兼容补丁）** + 原生亮度 + Stage 6N 动态功耗墙控制 `DRCPowerBar` + 磁吸键盘 + 原生 MacBook 触控板 + 触屏 + 4 扬声器真立体声 & 耳机/麦克风 + 彻底摆脱 U 盘启动）
+> **当前状态**：**Stage 6N + 内置 NVMe rEFInd 独立引导 全功能毕业**（零花屏高可靠双路 OLED + **OLED 0-nit 息屏秒亮** + **外接 2K@120Hz HBR3 高刷 & 真冷启空插热插拔** + **原生 Tahoe 26 Wi-Fi** + **蓝牙 BLE 鼠标唤醒/空闲后自动回连（Intel 蓝牙 2.5.4 + WhateverXe 兼容补丁）** + **内置 DSI 多分辨率缩放（Pipe A 硬件 scaler，任意 1x 与 HiDPI 模式铺满 2560×1600）** + 原生亮度 + Stage 6N 动态功耗墙控制 `DRCPowerBar` + 磁吸键盘 + 原生 MacBook 触控板 + 触屏 + 4 扬声器真立体声 & 耳机/麦克风 + 彻底摆脱 U 盘启动）
 
-> 📄 **终极验收报告**：[`FINAL_REPORT.md`](FINAL_REPORT.md) · 🖱️ **蓝牙 BLE 鼠标唤醒不回连修复**：[`BLUETOOTH-FIX.md`](BLUETOOTH-FIX.md) · 🚀 **`WhateverXe` 上游提交套装（Patch / PR / Issue）**：[`upstream_wxe/README.md`](upstream_wxe/README.md)
+> 📄 **终极验收报告**：[`FINAL_REPORT.md`](FINAL_REPORT.md) · 🖱️ **蓝牙 BLE 鼠标唤醒不回连修复**：[`BLUETOOTH-FIX.md`](BLUETOOTH-FIX.md) · 📺 **内置 DSI 多分辨率缩放修复**：[`DSI-SCALE-FIX.md`](DSI-SCALE-FIX.md) · 🚀 **`WhateverXe` 上游提交套装（Patch / PR / Issue）**：[`upstream_wxe/README.md`](upstream_wxe/README.md)
 
 | 内置 12.6" 2560×1600 MIPI DSI OLED 实拍（macOS Tahoe 26.7.3） | 内置 OLED + 外接 Type-C DP-Alt (`2560×1440@120Hz`) 双屏实拍 |
 |---|---|
@@ -19,7 +19,7 @@
 | 模块 | 状态 | 技术实现与实测表现 |
 |---|---|---|
 | **核显 3D / Metal 2 加速** | ✅ 完美 | `WhateverXe 0.8.6` + `WhateverXe-Graphics 0.4.5` + `AAPL,GfxYTile=01000000`；Intel Iris Xe `1536 MB` / Metal 2，液态玻璃半透明与动画流畅，0 次 `gpuRestart` |
-| **内置 2560×1600 OLED 屏** | ✅ 完美 | 突破 Tiger Lake **双通道 Command-Mode MIPI DSI**（`DSI0`+`DSI1` / Pipe A），30-bit Retina HiDPI（`1280×800`）、60Hz 刷新、零延迟硬件光标；Stage 6I–6K 精准在 `wrapTGLRunAUX` 零写入拦截 `0x64010`（开机零左半屏花屏），尊重 UEFI 原生 60Hz 周期主从刷新（`0x6B034=0x20000000` / `0x6B834=0x00000000`），保持 `DPCLKA=0x01E17000`，并以 `PLANE_SURFLIVE_1A != 0` 光标 DBUF 门禁根治 `DSL=0x24..0x47` 锁死白屏 |
+| **内置 2560×1600 OLED 屏** | ✅ 完美 | 突破 Tiger Lake **双通道 Command-Mode MIPI DSI**（`DSI0`+`DSI1` / Pipe A），30-bit Retina HiDPI（`1280×800`）、60Hz 刷新、零延迟硬件光标；Stage 6I–6K 精准在 `wrapTGLRunAUX` 零写入拦截 `0x64010`（开机零左半屏花屏），尊重 UEFI 原生 60Hz 周期主从刷新（`0x6B034=0x20000000` / `0x6B834=0x00000000`），保持 `DPCLKA=0x01E17000`，并以 `PLANE_SURFLIVE_1A != 0` 光标 DBUF 门禁根治 `DSL=0x24..0x47` 锁死白屏；**多分辨率缩放**：透传 CoreDisplay 的 40 条 detailed timing 并按真实模式映射，`drcWrapHwSetMode` 直接编程 Pipe A 硬件 scaler（`PS_CTRL/PS_WIN_SZ/PIPE_SRCSZ/PLANE_SIZE/PLANE_STRIDE`），1280×800/960×600/1024×640/800×600/800×500 HiDPI 与全部 1x 模式均可铺满整屏（详见 [`DSI-SCALE-FIX.md`](DSI-SCALE-FIX.md)） |
 | **内置 OLED 息屏 / 秒亮唤醒** | ✅ 完美 | Stage 6A-fix 接管 `setConnectionAttribute` / `setFBPower` / `FBDisable` / `EngineDisable`（全部受 `drcFlipDiag[0] >= 12U` 保护），息屏下发 MIPI DCS `0x51 = 0x0000` 实现真 0-nit 纯黑省电，保持 DSI PHY/TE/CDCLK 存活，唤醒秒亮零 `GPURestart` |
 | **外接 2K@120Hz 高刷显示器** | ✅ 完美 | Type-C DP-Alt → HDMI **`2560×1440@120Hz` 30-bit**（Stage 6M 解锁 Tiger Lake Dekel PHY **HBR3 8.1 Gbps**，2-Lane 拓展坞实测首试握手成功；可与内置 OLED 双屏并行；**实测彻底拔掉 Type-C 拓展坞冷重启进 macOS 后插上秒认**） |
 | **内置 OLED 亮度调节** | ✅ 完美 | 原生 12-bit MIPI DCS `0x51` 双路 LP 长包调光，带 `0x0040..0x0FFF` 防黑屏保底、双路自旋锁、开机前 12 帧避让、Stage 6L 修正 `0x6B0D0` 信用位域（`bits 7:0 / 15:8`），以及 **25ms/40ms 等待超时即安全放弃** |
@@ -62,15 +62,22 @@
    - **根因**：`IntelBTPatcher 2.5.0`（2026-03）缺少上游针对 Tahoe 的 BLE 事件注入，Intel 固件不上报 `LE PHY Update Complete` / `LE Data Length Change`，`bluetoothd` 的 ready 状态机卡死，加密握手报 `STATUS 634` / `reason 762`，只能删设备重配。升级到 **`IntelBTPatcher` / `IntelBluetoothFirmware` 2.5.4**（`lshbluesky` 分支，2026-12-05）后，合成 LE 事件使旧绑定自动回连成功。
    - **Lilu 冲突处理**：2.5.4 为注入 LE 事件路由了 `IOUSBHostInterface::copyPipe(unsigned char)` 与 `IOUSBHostPipe::io(…)`，与 Stage 6N 版 `WhateverXe` 的 DRC USB 诊断路由（`src/kern_xe.cpp` `drcProcessHIDKext` → `kextDRCHIDPair[1]` 的 `r3`/`r4`）冲突，触发 `Lilu patcher: … short jump type on a multiroute function` panic。通过对 `WhateverXe` 二进制做 **2 字节补丁**（偏移 `0x124774`、`0x124798`，两条符号名首字符 `_` → `X`，使 `routeMultiple` 找不到符号而放弃这两条诊断路由）解决，`config.plist` 与 boot-args 零改动。补丁可用 `tools/patch_whateverxe_for_intelbt.py` 一键复现与校验。
 
+5. **内置 MIPI DSI 多分辨率缩放修复（`DSI-SCALE-FIX.md`）**
+   - **根因**：CoreDisplay 送来 40 条 detailed timing（`hScaled/vScaled` 为逻辑 framebuffer 尺寸、`hActive/vActive` 为 2560×1600），旧版 DRC 钩子用单条 `0x10000` timing 覆盖列表并丢弃，`computeTransformAndSetDimensions` 永远走非缩放分支；且 `drcWrapHwSetMode` 绕过原 `hwSetMode`，`AppleIntelScaler` 的 `setupPipeScaler()/programPipeScaler()` 从未执行，Pipe A 源固定 2560×1600、scaler 未使能，而 plane 按逻辑分辨率配置 → 只亮左上角。
+   - **修复**：`drcWrapSetDetailedTimings` 透传列表并映射真实模式 ID；`drcWrapHwSetMode` 按逻辑尺寸写 `PIPE_SRCSZ_A(0x6001C)` / `PLANE_SIZE_1_A(0x70190)` / `PLANE_STRIDE_1_A(0x70188)` 并直接编程 Pipe A scaler（`PS_CTRL_1A(0x68180) |= 0x80000000`、`PS_WIN_SZ_1A(0x68174) = 2560×1600`、`PS_WIN_POS_1A = 0`）；`drcPopulatePipeACache` 动态化 source/plane 尺寸；发布 `DRCModeDiag` 诊断。
+   - **验证**：1920×1200 缩放模式 `0x68180=0x80000200`、`0x68174=0x0A000640`、`0x6001C=0x077F04AF`、`0x70190=0x04AF077F`、`0x70188=0x3C`，画面铺满整屏；所有 1x 与 HiDPI 模式实测正常，1280×800 HiDPI 与蓝牙回连无回归。
+
 ---
 
 ## 三、目录结构与安装说明
 
-- `EFI/`：精简脱敏版 OpenCore 引导配置与驱动（**Stage 6N + 蓝牙修复**，`35 MiB`，`WhateverXe` SHA-256 `d83be8cccfa85d9a...`（2 字节兼容补丁版，配合 `IntelBTPatcher 2.5.4`），`AirportItlwm v2.4.0` Tahoe；三码已替换为占位符）
+- `EFI/`：精简脱敏版 OpenCore 引导配置与驱动（**Stage 6N + 蓝牙修复 + DSI 缩放修复**，`35 MiB`，`WhateverXe` SHA-256 `0ffa30accc891d95...`（源码内置蓝牙兼容补丁 + DSI 多分辨率缩放，配合 `IntelBTPatcher 2.5.4`），`AirportItlwm v2.4.0` Tahoe；三码已替换为占位符）
 - `BLUETOOTH-FIX.md`：Intel AX201 蓝牙 BLE 鼠标唤醒/空闲后不回连的根因分析、2.5.4 升级与 WhateverXe 2 字节兼容补丁说明及验证记录
+- `DSI-SCALE-FIX.md`：内置 MIPI DSI 屏多分辨率缩放修复的根因、源码改动、寄存器验证值与切换分辨率工具用法
 - `extra_kexts/VoodooHDA.kext/`：需手动安装到 macOS `/Library/Extensions/` 的声卡驱动（不可放入 `OC/Kexts/`）
 - `tools/DRCPowerBar/`：菜单栏功耗墙切换与实时遥测面板源码（配合 Stage 6N `DRCPowerControl`）
 - `tools/patch_whateverxe_for_intelbt.py`：给 Stage 6N 原版 `WhateverXe` 复现 2 字节兼容补丁 / 校验补丁状态的脚本
+- `tools/drcmode.c`：内置屏分辨率枚举/切换小工具（`clang -O1 -o /tmp/drcmode tools/drcmode.c -framework CoreGraphics -framework CoreFoundation`）
 - `src/kern_xe.cpp` & `src/kern_tgl_port_map.hpp`：Stage 6N 完整自研补丁源码（基于 `WhateverXe 0.8.6`）
 - `src/SSDT-XOSI.dsl`：支持至 `"Windows 2021"` 的 `_OSI` 伪装补丁源码
 - `FINAL_REPORT.md`：项目终极验收报告（完整架构、硬件根因、真机对比图、边界记录与防回归红线）

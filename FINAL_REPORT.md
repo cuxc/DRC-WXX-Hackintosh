@@ -92,6 +92,7 @@
 - **Tahoe 26 声卡 (`VoodooHDA 3.6.8`)**：安装于 `/Library/Extensions/` 适配 Tahoe 移除 `AppleHDA` 的变更；Hook `VoodooHDAEngine::clipOutputSamples` 无浮点整数重映射 4 扬声器 `[L,R,0,0] → [L,L,R,R]`；Hook `VoodooHDADevice::probeCodec` 跳过 `cad=2` 根治开机 60 秒 `HDAS` 死锁。
 - **原生 Tahoe Wi-Fi (`AirportItlwm v2.4.0`)**：免 HeliPort、免 OCLP 根补丁，直接支持控制中心 Wi-Fi 与私有地址。
 - **蓝牙 BLE 鼠标唤醒/空闲后不回连修复（Intel 蓝牙 2.5.4 + WhateverXe 2 字节补丁）**：`IntelBTPatcher 2.5.0` 缺少 Tahoe 的 LE 事件注入，`bluetoothd` 卡在 `LE_READY_CONNECTION_COMPLETE`、加密报 `STATUS 634` / `reason 762`，只能删设备重配；升级 `IntelBTPatcher` / `IntelBluetoothFirmware` 到 `lshbluesky` 分支 **2.5.4**（合成 `LE PHY Update Complete` / `LE Data Length Change 27/328`）后旧绑定自动回连。2.5.4 路由的 `IOUSBHostInterface::copyPipe` 与 `IOUSBHostPipe::io` 与 Stage 6N 版 `WhateverXe` 的 DRC USB 诊断路由冲突（Lilu `routeMultiple` short-jump panic），对 `WhateverXe` 二进制做 2 字节补丁（偏移 `0x124774`/`0x124798`，符号首字符 `_` → `X`）后共存，`config.plist` 与 boot-args 零改动。
+- **内置 DSI 多分辨率缩放修复（[`DSI-SCALE-FIX.md`](DSI-SCALE-FIX.md)）**：透传 CoreDisplay 的 40 条 detailed timing 并映射真实模式，`drcWrapHwSetMode` 直接编程 Pipe A 硬件 scaler（`PS_CTRL_1A(0x68180)=0x80000200`、`PS_WIN_SZ_1A(0x68174)=0x0A000640`、`PIPE_SRCSZ_A(0x6001C)`、`PLANE_SIZE_1_A(0x70190)`、`PLANE_STRIDE_1_A(0x70188)`），解决非原生分辨率只亮左上角、右下角黑屏的问题；所有 1x 与 HiDPI 模式均可铺满 2560×1600。
 - **Stage 6N 动态功耗控制**：内核发布 `DRCPowerControl` 与 `DRCPowerTelemetry`（同步写 `MSR 0x610` + `MCHBAR 0x59A0` 并每 500 ms 维持，配合 `EC 0x45 = 0x01`），配套菜单栏程序 `/Applications/DRCPowerBar.app` 实现免密一键切换 `6W / 8W / 10W / 15W / 20W / Auto` 档位与实时功耗/温度监控。
 - **内置 NVMe rEFInd 独立引导**：清理 `/dev/disk0s1` 96 MiB 误触截屏后，将精简 `EFI/OC`（`35 MiB`）写入内置 ESP，并在 `refind.conf` 新增单图标 `menuentry "macOS (OpenCore)"`，彻底摆脱外置 U 盘。
 
@@ -104,6 +105,7 @@
 | [`FINAL_REPORT.md`](FINAL_REPORT.md) | 本文档：项目终极验收与技术总结报告 |
 | [`README.md`](README.md) | 项目快速总览、安装指南与交叉编译校验命令 |
 | [`BLUETOOTH-FIX.md`](BLUETOOTH-FIX.md) | Intel AX201 蓝牙 BLE 鼠标唤醒不回连的根因、Intel 蓝牙 2.5.4 升级与 WhateverXe 2 字节兼容补丁及验证记录 |
+| [`DSI-SCALE-FIX.md`](DSI-SCALE-FIX.md) | 内置 MIPI DSI 屏多分辨率缩放修复的根因、源码改动、寄存器验证值与 `tools/drcmode.c` 用法 |
 | [`HANDOVER.md`](HANDOVER.md) | 全过程排障日记、硬件寄存器铁证与防回归硬约束 |
 | [`upstream_wxe/README.md`](upstream_wxe/README.md) | **`WhateverXe` 上游提交指南** |
 | [`upstream_wxe/01_PR_TGL_Dekel_HBR3_81Gbps.md`](upstream_wxe/01_PR_TGL_Dekel_HBR3_81Gbps.md) + [`01_tgl_dekel_hbr3.patch`](upstream_wxe/01_tgl_dekel_hbr3.patch) | 可直接提 PR 的 **TGL Dekel PHY HBR3 (8.1 Gbps)** 干净补丁（含单元测试更新） |
@@ -117,11 +119,12 @@
 
 ## 四、防回归硬性红线（供后续维护参考）
 
-后续如升级 `WhateverXe` 或 macOS 版本，请务必保留以下 7 条经实机反复验证的硬约束：
+后续如升级 `WhateverXe` 或 macOS 版本，请务必保留以下 8 条经实机反复验证的硬约束：
 1. **必须保留 `0x701AC == 0` 光标 DBUF 门禁**（否则热重启会复现 `DSL=0x24..0x47` 锁死白屏）；
 2. **`drcKickDSIFrame()` 严禁写 `0x6B034` Bit 31 (`0x80000000`) 或触碰从路 `0x6B834`**（保持 UEFI 60 Hz 周期刷新 `0x20000000`）；
 3. **仅在 `wrapTGLRunAUX` 拦截 `DDI 0/1`**（勿拦截 `enable/disableAUXPower`，保持 `AppleIntelPowerWell` 引用计数完整）；
 4. **`0x6B0D0 / 0x6B8D0` 信用位域必须为 `bits 7:0` & `bits 15:8`**，且 `drcSendDSILevel12` 超时必须安全放弃、避让开机前 12 帧；
 5. **保留 `DPCLKA_CFGCR0 (0x164280)` 清零位 `11:10`（`0x01E17000`）** 与 **Dekel PHY `rate == 30` (HBR3)**；
 6. **交叉编译后必检 `ZERO CXA SYMBOLS!`**（消除 `___cxa_atexit` 未定义符号，防 OpenCore 注入报 `RIP-relative overflow`）；
-7. **`IntelBTPatcher 2.5.4` 必须搭配 2 字节补丁版 `WhateverXe`**（SHA-256 `d83be8cccfa85d9a…`；若重新编译 WhateverXe，须删除 `src/kern_xe.cpp` 中 `kextDRCHIDPair[1]` 分支的 `copyPipe` / `io` 两条路由，或用 `tools/patch_whateverxe_for_intelbt.py` 重新打补丁），否则 Lilu `routeMultiple` 冲突会开机 panic。
+7. **`IntelBTPatcher 2.5.4` 必须搭配已去除冲突路由的 `WhateverXe`**（当前 SHA-256 `0ffa30accc891d95…`，源码 `src/kern_xe.cpp` 已删除 `kextDRCHIDPair[1]` 分支的 `copyPipe` / `io` 两条路由，并含 DSI 缩放修复；旧二进制 `d83be8cc…` 用 `tools/patch_whateverxe_for_intelbt.py` 打的 2 字节补丁等价），否则 Lilu `routeMultiple` 冲突会开机 panic。
+8. **`drcWrapHwSetMode` 必须保留 Pipe A scaler 编程与动态 source/plane 尺寸**（`0x68180/0x68174/0x68170/0x6001C/0x70190/0x70188`，见 [`DSI-SCALE-FIX.md`](DSI-SCALE-FIX.md)），否则非原生分辨率会退回「只亮左上角」。
