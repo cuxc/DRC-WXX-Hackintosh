@@ -253,7 +253,9 @@ static int connectToDaemon() {
 		cmd.outWidth  = outW;
 		cmd.outHeight = outH;
 		cmd.vcmPos    = mbeipu::kMbeIpuCtrlNoChange;
-		cmd.flags     = (camId == mbeipu::kMbeIpuCamRear) ? 5u : 0u; // rear sensor is mounted upside-down: rotate 180deg (mirrorX|flipY)
+		// Rear S5K3L6 is mounted 180deg rotated, but Photo Booth / FaceTime mirror the
+		// stream they display, so feed them flipY only (4): flipY(180deg) + viewer mirror = upright.
+		cmd.flags     = (camId == mbeipu::kMbeIpuCamRear) ? 4u : 0u;
 
 		if (!sendAllFd(fd, &cmd, sizeof(cmd))) {
 			close(fd);

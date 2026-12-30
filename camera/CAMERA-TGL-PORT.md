@@ -139,3 +139,10 @@ rev2 产物 sha256：`db074d6270368b5ff1ddf76445812e21b156c4dd41de354d422b7bceb0
   - `mbeipu_cli`：`debayerToPpm` 增加 `rotate180`，后摄 PPM 预览按 180° 输出（行倒序 + 像素倒序，fseek 写回对应行）。
 - 构建：camd `556956fb…`、cli `cfca09b7…`、app `6f825ff1…`、ext `b4e7aaeb…`（kext 未改动，仍 db074d62…）。
 - 备注：若部署后发现画面上下已正但左右镜像（桌面垫文字反了），把后摄 flags 由 `5` 改为 `4`（仅 flipY）即可。
+
+### rev6：后摄方向最终定案（扩展侧 flipY-only，2026-12-30 18:00）
+- 关键发现：系统摄像头扩展实际运行在 `/Library/SystemExtensions/<UUID>/` 暂存副本，替换 `/Applications/MbeIpu6Camera.app` 不会更新它；改扩展必须走 App 内 `Uninstall Extension` → `Install / Activate System Camera Extension`（或 `systemextensionsctl`）让系统重新暂存。
+- 方向结论（实测对照）：后摄 S5K3L6 物理上是 180° 旋转（App 传 flags=5=mirrorX|flipY 时文字可读）；但 **照片 Booth / FaceTime 会把摄像头画面水平镜像后再显示**，所以扩展对后摄传 `flags=4`（仅 flipY），经查看器镜像后正好是正向。
+  - `MbeIpu6Camera.app`：前摄 1、后摄 5；
+  - `CMIOExtension`：前摄 0、后摄 4。
+- 新构建：ext `3d411ea7…`、app `6af37b62…`（camd `556e2aef…`、cli `cfca09b7…` 不变，kext 仍 `db074d62…`）。
