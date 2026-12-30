@@ -258,7 +258,7 @@ static bool sendAllApp(int fd, const void *buf, size_t len) {
 	cmd.outWidth  = outW;
 	cmd.outHeight = outH;
 	cmd.vcmPos    = _vcmPos.load();
-	cmd.flags     = (camId == mbeipu::kMbeIpuCamFront) ? 1u : 0u; // mirror front preview nicely
+	cmd.flags     = (camId == mbeipu::kMbeIpuCamFront) ? 1u : 5u; // front: mirrorX; rear: mirrorX|flipY = rotate 180deg (sensor mounted upside-down)
 	sendAllApp(fd, &cmd, sizeof(cmd));
 
 	std::vector<uint8_t> nv12Buf(1920u * 1080u * 3u / 2u);

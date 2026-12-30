@@ -79,6 +79,7 @@ struct IspParams {
     float gainB;
     float digitalGain;  // subtle fine exposure trim
     uint  mirrorX;
+    uint  flipY;        // vertical flip (rear sensor is mounted 180deg rotated)
 };
 
 struct IspStats {
@@ -216,8 +217,9 @@ inline float3 applyColorPipeline(float3 rgb, constant IspParams &p) {
 
 inline float3 evalOutRgb(const device ushort *raw, uint ox, uint oy, constant IspParams &p) {
     uint effOx = p.mirrorX ? (p.outWidth - 1u - ox) : ox;
+    uint effOy = p.flipY   ? (p.outHeight - 1u - oy) : oy;
     float fx = p.cropX + (float(effOx) + 0.5f) * (p.cropW / float(p.outWidth));
-    float fy = p.cropY + (float(oy)    + 0.5f) * (p.cropH / float(p.outHeight));
+    float fy = p.cropY + (float(effOy) + 0.5f) * (p.cropH / float(p.outHeight));
     int ix = clamp(int(fx), 2, int(p.srcWidth) - 3);
     int iy = clamp(int(fy), 2, int(p.srcHeight) - 3);
     // 2-tap anti-aliased sample for crisp downscale without aliasing shimmer
@@ -281,6 +283,7 @@ struct IspParamsCpu {
 	float    gainB;
 	float    digitalGain;
 	uint32_t mirrorX;
+	uint32_t flipY;
 };
 
 struct IspStatsCpu {
@@ -458,8 +461,9 @@ private:
 		};
 		auto evalRgb = [&](uint32_t ox, uint32_t oy, float &rOut, float &gOut, float &bOut) {
 			uint32_t eox = p.mirrorX ? (p.outWidth - 1u - ox) : ox;
+			uint32_t eoy = p.flipY   ? (p.outHeight - 1u - oy) : oy;
 			int ix = static_cast<int>(p.cropX + (eox + 0.5f) * (p.cropW / p.outWidth));
-			int iy = static_cast<int>(p.cropY + (oy  + 0.5f) * (p.cropH / p.outHeight));
+			int iy = static_cast<int>(p.cropY + (eoy + 0.5f) * (p.cropH / p.outHeight));
 			int col = bayerCol(p.bayerOrder, ix, iy);
 			float r = 0, g = 0, b = 0;
 			if (col == 0) {
@@ -1136,6 +1140,7 @@ private:
 			ip.gainB        = fGainB;
 			ip.digitalGain  = 1.05f * fDigitalGain;
 			ip.mirrorX      = (wantFlags & 1u) ? 1u : 0u;
+			ip.flipY        = (wantFlags & 4u) ? 1u : 0u;
 
 			const uint32_t nv12Bytes = activeW * activeH * 3u / 2u;
 			if (nv12Buf.size() < nv12Bytes) nv12Buf.resize(nv12Bytes);

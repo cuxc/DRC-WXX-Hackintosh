@@ -253,7 +253,7 @@ static int connectToDaemon() {
 		cmd.outWidth  = outW;
 		cmd.outHeight = outH;
 		cmd.vcmPos    = mbeipu::kMbeIpuCtrlNoChange;
-		cmd.flags     = 0;
+		cmd.flags     = (camId == mbeipu::kMbeIpuCamRear) ? 5u : 0u; // rear sensor is mounted upside-down: rotate 180deg (mirrorX|flipY)
 
 		if (!sendAllFd(fd, &cmd, sizeof(cmd))) {
 			close(fd);

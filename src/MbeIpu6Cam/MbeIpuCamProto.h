@@ -31,7 +31,7 @@ struct MbeCamClientCmd {
 	uint32_t outWidth;  // e.g. 1280 or 1920
 	uint32_t outHeight; // e.g. 720 or 1080
 	uint32_t vcmPos;    // 0..1023 or 0xFFFFFFFF (no change)
-	uint32_t flags;     // bit 0: mirrorX, bit 1: manualExp
+	uint32_t flags;     // bit 0: mirrorX, bit 1: manualExp, bit 2: flipY (rear = bit0|bit2 = rotate 180deg)
 	uint32_t manualExp; // optional manual exposure override
 };
 

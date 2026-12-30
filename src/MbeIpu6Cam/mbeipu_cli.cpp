@@ -186,7 +186,8 @@ static inline float clampf(float v, float lo, float hi) {
 
 // Software SoftISP Preview: auto bit-shift + black level + Gray-World AWB + bilinear Debayer + sRGB gamma
 static bool debayerToPpm(const uint8_t *raw, uint32_t width, uint32_t height,
-                         uint32_t stride, uint32_t bayerOrder, const char *ppmPath) {
+                         uint32_t stride, uint32_t bayerOrder, const char *ppmPath,
+                         bool rotate180 = false) {
 	if (!raw || width < 4 || height < 4) return false;
 
 	// Pass 1: Determine raw dynamic range and bit alignment
@@ -287,6 +288,7 @@ static bool debayerToPpm(const uint8_t *raw, uint32_t width, uint32_t height,
 		return false;
 	}
 	fprintf(fp, "P6\n%u %u\n255\n", width, height);
+	const long dataStart = ftell(fp);
 
 	uint8_t *rgbRow = static_cast<uint8_t *>(malloc(static_cast<size_t>(width) * 3u));
 	if (!rgbRow) {
@@ -337,7 +339,23 @@ static bool debayerToPpm(const uint8_t *raw, uint32_t width, uint32_t height,
 			rgbRow[x * 3u + 1u] = gammaLut[static_cast<int>(gn * 4095.0f)];
 			rgbRow[x * 3u + 2u] = gammaLut[static_cast<int>(bn * 4095.0f)];
 		}
-		fwrite(rgbRow, 1, static_cast<size_t>(width) * 3u, fp);
+		if (!rotate180) {
+			fwrite(rgbRow, 1, static_cast<size_t>(width) * 3u, fp);
+		} else {
+			// rear S5K3L6 is mounted upside-down: write row (height-1-y) with reversed pixel order (180deg)
+			uint8_t *rev = static_cast<uint8_t *>(malloc(static_cast<size_t>(width) * 3u));
+			if (rev) {
+				for (uint32_t x = 0; x < width; ++x) {
+					const uint32_t sx = width - 1u - x;
+					rev[x * 3u + 0u] = rgbRow[sx * 3u + 0u];
+					rev[x * 3u + 1u] = rgbRow[sx * 3u + 1u];
+					rev[x * 3u + 2u] = rgbRow[sx * 3u + 2u];
+				}
+				fseek(fp, dataStart + static_cast<long>(height - 1u - y) * static_cast<long>(width) * 3L, SEEK_SET);
+				fwrite(rev, 1, static_cast<size_t>(width) * 3u, fp);
+				free(rev);
+			}
+		}
 	}
 
 	free(rgbRow);
@@ -567,7 +585,8 @@ int main(int argc, char **argv) {
 			fclose(rfp);
 			printf("[CLI] Saved raw Bayer frame: %s (%u bytes)\n", rawPath, cap.frameBytes);
 		}
-		if (debayerToPpm(rawBuf, cap.width, cap.height, cap.stride, cap.bayerOrder, ppmPath)) {
+		if (debayerToPpm(rawBuf, cap.width, cap.height, cap.stride, cap.bayerOrder, ppmPath,
+		                 camId == mbeipu::kMbeIpuCamRear)) {
 			printf("[CLI] Saved Debayered preview: %s\n", ppmPath);
 		} else {
 			exitCode = 12;

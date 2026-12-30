@@ -130,3 +130,12 @@ rev2 产物 sha256：`db074d6270368b5ff1ddf76445812e21b156c4dd41de354d422b7bceb0
 - 前摄 cam=0：`Stream STARTED cam=0 3280x2464`，`[AE] cam=0 exp=2510 gain=220 dig=3.57 luma=48.4 fps=29.9`，随后正常场景 `exp=1800 gain=48 dig=1.00`，**实时 29.9~30.0 fps**；
 - 客户端分辨率切换 1920×1080 ↔ 1280×720 正常（`Client fd=8 START cam=0/1 ...`）。
 - 结论：前后摄均已通过 CMIOExtension 以 30fps 实时出图，AE/AWB/低光数字增益闭环正常，macOS 相机可用。
+
+### rev5：后摄方向修正（上下颠倒 → 180° 旋转，2026-12-30 17:45）
+- 现象：后摄 S5K3L6 画面上下颠倒（后摄传感器相对前摄 HI846 贴装旋转 180°）。
+- 改动：`MbeCamClientCmd.flags` 新增 bit 2 = `flipY`；camd ISP（Metal 与 CPU 两条路径）`IspParams` 增加 `flipY`，`evalOutRgb/evalRgb` 对输出行 `oy` 做 `outHeight-1-oy` 翻转；后摄以 `flags = 1|4 = 5`（mirrorX + flipY = 旋转 180°）启动。
+  - `MbeIpu6Camera.app`：前摄 `1`（镜像）、后摄 `5`；
+  - `CMIOExtension`：后摄 `5`、前摄 `0`（系统相机应用里后摄同样转正）；
+  - `mbeipu_cli`：`debayerToPpm` 增加 `rotate180`，后摄 PPM 预览按 180° 输出（行倒序 + 像素倒序，fseek 写回对应行）。
+- 构建：camd `556956fb…`、cli `cfca09b7…`、app `6f825ff1…`、ext `b4e7aaeb…`（kext 未改动，仍 db074d62…）。
+- 备注：若部署后发现画面上下已正但左右镜像（桌面垫文字反了），把后摄 flags 由 `5` 改为 `4`（仅 flipY）即可。
