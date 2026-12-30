@@ -2,9 +2,9 @@
 
 > **机型**：HUAWEI MateBook E 2022 (`DRC-WXX`, Intel Core `i5-1130G7` Tiger Lake-UP4, Intel Iris Xe `8086:9A40` 80 EU, BIOS 锁定 60 MB DVMT)  
 > **系统**：macOS Tahoe 26.7.3 (Build `25G342`, Darwin `25.6.0`)  
-> **当前状态**：**Stage 6N + 内置 NVMe rEFInd 独立引导 全功能毕业**（零花屏高可靠双路 OLED + **OLED 0-nit 息屏秒亮** + **外接 2K@120Hz HBR3 高刷 & 真冷启空插热插拔** + **原生 Tahoe 26 Wi-Fi** + **蓝牙 BLE 鼠标唤醒/空闲后自动回连（Intel 蓝牙 2.5.4 + WhateverXe 兼容补丁）** + **内置 DSI 多分辨率缩放（Pipe A 硬件 scaler，任意 1x 与 HiDPI 模式铺满 2560×1600）** + 原生亮度 + Stage 6N 动态功耗墙控制 `DRCPowerBar` + 磁吸键盘 + 原生 MacBook 触控板 + 触屏 + 4 扬声器真立体声 & 耳机/麦克风 + 彻底摆脱 U 盘启动）
+> **当前状态**：**Stage 6N + 内置 NVMe rEFInd 独立引导 全功能毕业**（零花屏高可靠双路 OLED + **OLED 0-nit 息屏秒亮** + **外接 2K@120Hz HBR3 高刷 & 真冷启空插热插拔** + **原生 Tahoe 26 Wi-Fi** + **蓝牙 BLE 鼠标唤醒/空闲后自动回连（Intel 蓝牙 2.5.4 + WhateverXe 兼容补丁）** + **内置 DSI 多分辨率缩放（Pipe A 硬件 scaler，任意 1x 与 HiDPI 模式铺满 2560×1600）** + 原生亮度 + Stage 6N 动态功耗墙控制 `DRCPowerBar` + 磁吸键盘 + 原生 MacBook 触控板 + 触屏 + 4 扬声器真立体声 & 耳机/麦克风 + 彻底摆脱 U 盘启动 + **雷电 4 / USB4 原生驱动（OpenUSB4 0.12.0：双口 40 Gb/s 总线 + 雷雳网桥 `bridge0`，外设待测）**）
 
-> 📄 **终极验收报告**：[`FINAL_REPORT.md`](FINAL_REPORT.md) · 🖱️ **蓝牙 BLE 鼠标唤醒不回连修复**：[`BLUETOOTH-FIX.md`](BLUETOOTH-FIX.md) · 📺 **内置 DSI 多分辨率缩放修复**：[`DSI-SCALE-FIX.md`](DSI-SCALE-FIX.md) · 🚀 **`WhateverXe` 上游提交套装（Patch / PR / Issue）**：[`upstream_wxe/README.md`](upstream_wxe/README.md)
+> 📄 **终极验收报告**：[`FINAL_REPORT.md`](FINAL_REPORT.md) · 🖱️ **蓝牙 BLE 鼠标唤醒不回连修复**：[`BLUETOOTH-FIX.md`](BLUETOOTH-FIX.md) · 📺 **内置 DSI 多分辨率缩放修复**：[`DSI-SCALE-FIX.md`](DSI-SCALE-FIX.md) · 🚀 **`WhateverXe` 上游提交套装（Patch / PR / Issue）**：[`upstream_wxe/README.md`](upstream_wxe/README.md) · ⚡ **雷电 4 / USB4 原生驱动**：[`THUNDERBOLT4-OPENUSB4.md`](THUNDERBOLT4-OPENUSB4.md)
 
 | 内置 12.6" 2560×1600 MIPI DSI OLED 实拍（macOS Tahoe 26.7.3） | 内置 OLED + 外接 Type-C DP-Alt (`2560×1440@120Hz`) 双屏实拍 |
 |---|---|
@@ -30,6 +30,7 @@
 | **内置触摸屏** | ✅ 完美 | IF0 描述符重塑为原生 Absolute Mouse + 垂直/水平滚动（`RID 0x0E`），保留原 `RID 0x08` 手写笔集合：单指精准点击/拖动，双指上下左右翻页滚动 |
 | **USB 控制器 & 端口定制** | ✅ 完美 | `00:14.0` (`8086:A0ED`) 运行原生 `AppleIntelICLUSBXHCI` + `DRC-USBMap-Tahoe.kext` + 升级版 `SSDT-XOSI.aml` (`Windows 2021`) |
 | **原生 Wi-Fi / 蓝牙** | ✅ 完美 | Intel AX201：`laobamac/itlwm` `AirportItlwm.kext v2.4.0`（Tahoe 专用版，原生控制中心 Wi-Fi + 私有无线局域网地址，零 HeliPort / 零 OCLP 补丁）+ `BlueToolFixup 2.7.3` / `IntelBTPatcher 2.5.4` / `IntelBluetoothFirmware 2.5.4`（`lshbluesky` 分支，Tahoe BLE 事件注入）+ 2 字节补丁版 `WhateverXe`；BLE 鼠标睡眠唤醒 / 空闲断开后自动加密回连，无需删除重配 |
+| **雷电 4 / USB4** | ✅ 驱动已接管（外设待测） | 集成 NHI `00:0d.2` `8086:9a1b`（Tiger Lake USB4 Host Router，ICM 固件模式）由 [OpenUSB4 v0.12.0](https://github.com/yuanshuai2017/OpenUSB4) 原生接管：ICM 握手 `DriverReady ok (did=0x9a1b)`、`HostRouter up=7`、系统信息显示双口 40 Gb/s 总线（UID `0x8087F0F1F7A35B90`）、自动注册雷雳网桥 `bridge0`；无需雷电 SSDT/ACPI 补丁；当前未插外设，PCIe 隧道/热插拔/网桥对端尚未实测（详见 [`THUNDERBOLT4-OPENUSB4.md`](THUNDERBOLT4-OPENUSB4.md)） |
 | **内置 NVMe rEFInd 独立引导** | ✅ 完美 | 内置 ESP `/dev/disk0s1` 部署精简 `EFI/OC`（35 MiB）+ `rEFInd-nils-main` 单图标 macOS 启动项，彻底摆脱 U 盘 |
 | **已知边界（硬件/系统限制）** | ⚠️ 已记录 | ① 内置 MIPI DSI 接管瞬间仍会短暂花屏/白屏（进度条走完自动恢复），若开启 `-v` 关机切回命令行时显示仍会花屏（纯视觉瑕疵，不影响正常开关机与日常使用）；② 原生 `Music.app` 在线 Apple Music 流媒体因纯 Intel 核显缺少 Apple CSME FairPlay 4.x 密钥报 `-15842`（Chrome/Edge 打开 `music.apple.com` 安装 PWA 或使用 Cider 完美替代）；③ 2-Lane 无 DSC 上限为 2K@120Hz（换 4-Lane 线可上 144Hz） |
 
@@ -71,9 +72,10 @@
 
 ## 三、目录结构与安装说明
 
-- `EFI/`：精简脱敏版 OpenCore 引导配置与驱动（**Stage 6N + 蓝牙修复 + DSI 缩放修复**，`35 MiB`，`WhateverXe` SHA-256 `0ffa30accc891d95...`（源码内置蓝牙兼容补丁 + DSI 多分辨率缩放，配合 `IntelBTPatcher 2.5.4`），`AirportItlwm v2.4.0` Tahoe；三码已替换为占位符）
+- `EFI/`：精简脱敏版 OpenCore 引导配置与驱动（**Stage 6N + 蓝牙修复 + DSI 缩放修复**，`35 MiB`，`WhateverXe` SHA-256 `0ffa30accc891d95...`（源码内置蓝牙兼容补丁 + DSI 多分辨率缩放，配合 `IntelBTPatcher 2.5.4`），`OpenUSB4.kext v0.12.0`（雷电 4 / USB4），`AirportItlwm v2.4.0` Tahoe；三码已替换为占位符）
 - `BLUETOOTH-FIX.md`：Intel AX201 蓝牙 BLE 鼠标唤醒/空闲后不回连的根因分析、2.5.4 升级与 WhateverXe 2 字节兼容补丁说明及验证记录
 - `DSI-SCALE-FIX.md`：内置 MIPI DSI 屏多分辨率缩放修复的根因、源码改动、寄存器验证值与切换分辨率工具用法
+- `THUNDERBOLT4-OPENUSB4.md`：雷电 4 / USB4 原生驱动（OpenUSB4 v0.12.0）的硬件识别、配置改动、启动后验证与应急开关
 - `extra_kexts/VoodooHDA.kext/`：需手动安装到 macOS `/Library/Extensions/` 的声卡驱动（不可放入 `OC/Kexts/`）
 - `tools/DRCPowerBar/`：菜单栏功耗墙切换与实时遥测面板源码（配合 Stage 6N `DRCPowerControl`）
 - `tools/patch_whateverxe_for_intelbt.py`：给 Stage 6N 原版 `WhateverXe` 复现 2 字节兼容补丁 / 校验补丁状态的脚本
