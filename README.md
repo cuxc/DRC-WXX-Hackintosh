@@ -2,9 +2,9 @@
 
 > **机型**：HUAWEI MateBook E 2022 (`DRC-WXX`, Intel Core `i5-1130G7` Tiger Lake-UP4, Intel Iris Xe `8086:9A40` 80 EU, BIOS 锁定 60 MB DVMT)  
 > **系统**：macOS Tahoe 26.7.3 (Build `25G342`, Darwin `25.6.0`)  
-> **当前状态**：**Stage 6N + 内置 NVMe rEFInd 独立引导 全功能毕业**（零花屏高可靠双路 OLED + **OLED 0-nit 息屏秒亮** + **外接 2K@120Hz HBR3 高刷 & 真冷启空插热插拔** + **原生 Tahoe 26 Wi-Fi** + **蓝牙 BLE 鼠标唤醒/空闲后自动回连（Intel 蓝牙 2.5.4 + WhateverXe 兼容补丁）** + **内置 DSI 多分辨率缩放（Pipe A 硬件 scaler，任意 1x 与 HiDPI 模式铺满 2560×1600）** + 原生亮度 + Stage 6N 动态功耗墙控制 `DRCPowerBar` + 磁吸键盘 + 原生 MacBook 触控板 + 触屏 + 4 扬声器真立体声 & 耳机/麦克风 + 彻底摆脱 U 盘启动 + **雷电 4 / USB4 原生驱动（OpenUSB4 0.12.0：双口 40 Gb/s 总线 + 雷雳网桥 `bridge0`，外设待测）**）
+> **当前状态**：**Stage 6N + 内置 NVMe rEFInd 独立引导 全功能毕业**（零花屏高可靠双路 OLED + **OLED 0-nit 息屏秒亮** + **外接 2K@120Hz HBR3 高刷 & 真冷启空插热插拔** + **原生 Tahoe 26 Wi-Fi** + **蓝牙 BLE 鼠标唤醒/空闲后自动回连（Intel 蓝牙 2.5.4 + WhateverXe 兼容补丁）** + **内置 DSI 多分辨率缩放（Pipe A 硬件 scaler，任意 1x 与 HiDPI 模式铺满 2560×1600）** + 原生亮度 + Stage 6N 动态功耗墙控制 `DRCPowerBar` + 磁吸键盘 + 原生 MacBook 触控板 + 触屏 + 4 扬声器真立体声 & 耳机/麦克风 + 彻底摆脱 U 盘启动 + **雷电 4 / USB4 原生驱动（OpenUSB4 0.12.0：双口 40 Gb/s 总线 + 雷雳网桥 `bridge0`，外设待测）** + **前后双摄（Intel IPU6 8086:9a19 + MbeIpu6Cam 0.5.2 Tiger Lake 移植：前摄 HI846 / 后摄 S5K3L6，CMIOExtension 实时 30fps 取流 + Metal 2 SoftISP + 自动曝光/白平衡/低光数字增益）**）
 
-> 📄 **终极验收报告**：[`FINAL_REPORT.md`](FINAL_REPORT.md) · 🖱️ **蓝牙 BLE 鼠标唤醒不回连修复**：[`BLUETOOTH-FIX.md`](BLUETOOTH-FIX.md) · 📺 **内置 DSI 多分辨率缩放修复**：[`DSI-SCALE-FIX.md`](DSI-SCALE-FIX.md) · 🚀 **`WhateverXe` 上游提交套装（Patch / PR / Issue）**：[`upstream_wxe/README.md`](upstream_wxe/README.md) · ⚡ **雷电 4 / USB4 原生驱动**：[`THUNDERBOLT4-OPENUSB4.md`](THUNDERBOLT4-OPENUSB4.md)
+> 📄 **终极验收报告**：[`FINAL_REPORT.md`](FINAL_REPORT.md) · 🖱️ **蓝牙 BLE 鼠标唤醒不回连修复**：[`BLUETOOTH-FIX.md`](BLUETOOTH-FIX.md) · 📺 **内置 DSI 多分辨率缩放修复**：[`DSI-SCALE-FIX.md`](DSI-SCALE-FIX.md) · 🚀 **`WhateverXe` 上游提交套装（Patch / PR / Issue）**：[`upstream_wxe/README.md`](upstream_wxe/README.md) · ⚡ **雷电 4 / USB4 原生驱动**：[`THUNDERBOLT4-OPENUSB4.md`](THUNDERBOLT4-OPENUSB4.md) · 📷 **前后双摄 IPU6 移植**：[`camera/CAMERA-TGL-PORT.md`](camera/CAMERA-TGL-PORT.md)
 
 | 内置 12.6" 2560×1600 MIPI DSI OLED 实拍（macOS Tahoe 26.7.3） | 内置 OLED + 外接 Type-C DP-Alt (`2560×1440@120Hz`) 双屏实拍 |
 |---|---|
@@ -31,6 +31,7 @@
 | **USB 控制器 & 端口定制** | ✅ 完美 | `00:14.0` (`8086:A0ED`) 运行原生 `AppleIntelICLUSBXHCI` + `DRC-USBMap-Tahoe.kext` + 升级版 `SSDT-XOSI.aml` (`Windows 2021`) |
 | **原生 Wi-Fi / 蓝牙** | ✅ 完美 | Intel AX201：`laobamac/itlwm` `AirportItlwm.kext v2.4.0`（Tahoe 专用版，原生控制中心 Wi-Fi + 私有无线局域网地址，零 HeliPort / 零 OCLP 补丁）+ `BlueToolFixup 2.7.3` / `IntelBTPatcher 2.5.4` / `IntelBluetoothFirmware 2.5.4`（`lshbluesky` 分支，Tahoe BLE 事件注入）+ 2 字节补丁版 `WhateverXe`；BLE 鼠标睡眠唤醒 / 空闲断开后自动加密回连，无需删除重配 |
 | **雷电 4 / USB4** | ✅ 驱动已接管（外设待测） | 集成 NHI `00:0d.2` `8086:9a1b`（Tiger Lake USB4 Host Router，ICM 固件模式）由 [OpenUSB4 v0.12.0](https://github.com/yuanshuai2017/OpenUSB4) 原生接管：ICM 握手 `DriverReady ok (did=0x9a1b)`、`HostRouter up=7`、系统信息显示双口 40 Gb/s 总线（UID `0x8087F0F1F7A35B90`）、自动注册雷雳网桥 `bridge0`；无需雷电 SSDT/ACPI 补丁；当前未插外设，PCIe 隧道/热插拔/网桥对端尚未实测（详见 [`THUNDERBOLT4-OPENUSB4.md`](THUNDERBOLT4-OPENUSB4.md)） |
+| **前后双摄像头（IPU6）** | ✅ 前后摄实时取流 | Intel Tiger Lake IPU6 `IPU0` `8086:9a19` 由 [MbeIpu6Cam v0.5.2 Tiger Lake 移植版](camera/CAMERA-TGL-PORT.md)（纯 IOKit PCI kext，无 Lilu）原生接管：CSE 认证 + ISYS/MMU/SYSCOM + MIPI D-PHY x4 全链路打通；**前摄** SK Hynix HI846 `3280×2464`、**后摄** Samsung S5K3L6 `2072×1552`/`4208×3120`（DW9714 VCM 对焦）均经 CMIOExtension 实时 30fps 取流（`mbeipu_camd` + Metal 2 SoftISP + 自动曝光/白平衡 + 低光自动数字增益），系统「照片 Booth / 相机」与 `MbeIpu6Camera.app` 可选 `MateBook E Front/Rear Camera`；需 `DisableIoMapper=true`、`csr-active-config=03080000`、`AMFIAnchor` 与 boot-arg `-mbeipu-no-d3`（详见 [`camera/CAMERA-TGL-PORT.md`](camera/CAMERA-TGL-PORT.md)） |
 | **内置 NVMe rEFInd 独立引导** | ✅ 完美 | 内置 ESP `/dev/disk0s1` 部署精简 `EFI/OC`（35 MiB）+ `rEFInd-nils-main` 单图标 macOS 启动项，彻底摆脱 U 盘 |
 | **已知边界（硬件/系统限制）** | ⚠️ 已记录 | ① 内置 MIPI DSI 接管瞬间仍会短暂花屏/白屏（进度条走完自动恢复），若开启 `-v` 关机切回命令行时显示仍会花屏（纯视觉瑕疵，不影响正常开关机与日常使用）；② 原生 `Music.app` 在线 Apple Music 流媒体因纯 Intel 核显缺少 Apple CSME FairPlay 4.x 密钥报 `-15842`（Chrome/Edge 打开 `music.apple.com` 安装 PWA 或使用 Cider 完美替代）；③ 2-Lane 无 DSC 上限为 2K@120Hz（换 4-Lane 线可上 144Hz） |
 
@@ -76,6 +77,8 @@
 - `BLUETOOTH-FIX.md`：Intel AX201 蓝牙 BLE 鼠标唤醒/空闲后不回连的根因分析、2.5.4 升级与 WhateverXe 2 字节兼容补丁说明及验证记录
 - `DSI-SCALE-FIX.md`：内置 MIPI DSI 屏多分辨率缩放修复的根因、源码改动、寄存器验证值与切换分辨率工具用法
 - `THUNDERBOLT4-OPENUSB4.md`：雷电 4 / USB4 原生驱动（OpenUSB4 v0.12.0）的硬件识别、配置改动、启动后验证与应急开关
+- `camera/`：IPU6 摄像头移植文档 [`CAMERA-TGL-PORT.md`](camera/CAMERA-TGL-PORT.md) 与用户态发布件 `release/`（`mbeipu_camd`、`mbeipu_cli`、`ipu6_fw.bin`、`ipu6ep_fw.bin`、`MbeIpu6Camera.app` 含 CMIOExtension）
+- `src/MbeIpu6Cam/`：Tiger Lake 移植版摄像头栈完整源码（kext + camd + CLI + App/Extension + `build.py`；`upstream-v0.5.1/` 为上游原版对照）
 - `extra_kexts/VoodooHDA.kext/`：需手动安装到 macOS `/Library/Extensions/` 的声卡驱动（不可放入 `OC/Kexts/`）
 - `tools/DRCPowerBar/`：菜单栏功耗墙切换与实时遥测面板源码（配合 Stage 6N `DRCPowerControl`）
 - `tools/patch_whateverxe_for_intelbt.py`：给 Stage 6N 原版 `WhateverXe` 复现 2 字节兼容补丁 / 校验补丁状态的脚本
@@ -96,6 +99,7 @@
    sudo kmutil install --update-all --check-rebuild
    ```
 4. 打开 **系统设置 → 隐私与安全性** 点击允许加载 `VoodooHDA` 后重启，声音输出选择 `4CH (Green+Black Rear)` 即可享受 4 扬声器真立体声。
+5. **摄像头用户态组件**（`EFI/OC/Kexts/MbeIpu6Cam.kext` 已随 EFI 加载，boot-args 已含 `-mbeipu-no-d3`）：将 `camera/release/` 中 `mbeipu_camd`、`mbeipu_cli`、`ipu6_fw.bin` 安装到 `/Library/Application Support/MbeIpu6Cam/`，注册 LaunchDaemon `org.matebooke.mbeipu.camd`（`--fw .../ipu6_fw.bin`，日志 `/var/log/mbeipu_camd.log`），并把 `MbeIpu6Camera.app` 复制到 `/Applications/`、执行 `systemextensionsctl developer on` 后重启；详见 [`camera/CAMERA-TGL-PORT.md`](camera/CAMERA-TGL-PORT.md)。
 
 ---
 
