@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Build full MateBook E 2023 Intel IPU6EP Camera Stack (Phase 3):
+"""Build full MateBook E 2022 (DRC-WXX) Intel IPU6 Camera Stack (TGL port):
   1. MbeIpu6Cam.kext (pure IOKit, zero Lilu, triple-buffer zero-copy ring)
   2. mbeipu_cli (diagnostic & raw capture CLI)
   3. mbeipu_camd (root Metal 2 SoftISP + AE/AGC + UNIX socket daemon)
@@ -243,7 +243,7 @@ def main():
         "CMIOExtension": {
             "CMIOExtensionMachServiceName": EXT_IDENT,
         },
-        "NSSystemExtensionUsageDescription": "Provides Huawei MateBook E (IPU6 / IPU6EP) Front & Rear Cameras to macOS.",
+        "NSSystemExtensionUsageDescription": "Provides Huawei MateBook E 2022 (DRC-WXX) IPU6 Front & Rear Cameras to macOS.",
     }
     (ext_contents / "Info.plist").write_bytes(plistlib.dumps(ext_plist))
 
@@ -273,7 +273,7 @@ def main():
         "LSMinimumSystemVersion": "14.0",
         "NSHighResolutionCapable": True,
         "NSPrincipalClass": "NSApplication",
-        "NSSystemExtensionUsageDescription": "Installs the MateBook E 2023 Intel IPU6EP Camera Extension.",
+        "NSSystemExtensionUsageDescription": "Installs the MateBook E 2022 Intel IPU6 Camera Extension.",
     }
     (app_contents / "Info.plist").write_bytes(plistlib.dumps(app_plist))
 

@@ -27,6 +27,6 @@
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>NSSystemExtensionUsageDescription</key>
-	<string>Installs the MateBook E 2023 Intel IPU6EP Camera Extension.</string>
+	<string>Installs the MateBook E 2022 Intel IPU6 Camera Extension.</string>
 </dict>
 </plist>

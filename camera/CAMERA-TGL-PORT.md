@@ -147,3 +147,9 @@ rev2 产物 sha256：`db074d6270368b5ff1ddf76445812e21b156c4dd41de354d422b7bceb0
   - `CMIOExtension`：前摄 0、后摄 4。
 - 新构建：ext `3d411ea7…`、app `6af37b62…`（camd `556e2aef…`、cli `cfca09b7…` 不变，kext 仍 `db074d62…`）。
 - 部署确认（2026-12-30 18:04）：新扩展已在 `/Library/SystemExtensions/1A9B7F1A-…/` 激活（哈希 `3d411ea7…`），照片 Booth 后摄方向正常（用户确认“看上去正常了”）；AE 日志正常（场景明暗变化时 exp/gain 自动跟随，30 fps）。摄像头移植验收完成。
+
+### rev7：可见命名改为 MateBook E 2022（DRC-WXX）2026-12-30 18:15
+- 扩展设备 model：`Huawei MateBook E 2022 (DRC-WXX) HI846 (IPU6)` / `Huawei MateBook E 2022 (DRC-WXX) S5K3L6 (IPU6)`；provider name `MateBook E 2022 IPU6 Camera`；manufacturer `Huawei / Intel IPU6 (OpenSource macOS Driver)`。
+- App 窗口标题 `MateBook E 2022 Intel IPU6 Camera`；Info.plist `NSSystemExtensionUsageDescription` 同步改为 2022。
+- kext sysctl 节点描述 `Huawei MateBook E 2022 (DRC-WXX) Intel IPU6 Camera Driver (TGL port)`。
+- 新构建：kext `80e0a25b…`（deploy 脚本 KEXT_SHA 已更新）、ext `1d48cf59…`、app `7d41f634…`（camd `556e2aef…`、cli `cfca09b7…` 不变）。Bundle ID / UUID / MachService 均未改，不影响系统扩展注册。

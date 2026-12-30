@@ -28,6 +28,6 @@
 	<key>LSMinimumSystemVersion</key>
 	<string>14.0</string>
 	<key>NSSystemExtensionUsageDescription</key>
-	<string>Provides Huawei MateBook E (IPU6 / IPU6EP) Front &amp; Rear Cameras to macOS.</string>
+	<string>Provides Huawei MateBook E 2022 (DRC-WXX) IPU6 Front &amp; Rear Cameras to macOS.</string>
 </dict>
 </plist>

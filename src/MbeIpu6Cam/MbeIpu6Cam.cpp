@@ -891,7 +891,7 @@ static int sysctlIpuReprobe(struct sysctl_oid *oidp, void *, int, struct sysctl_
 }
 
 SYSCTL_NODE(_debug, OID_AUTO, mbeipu, CTLFLAG_RW | CTLFLAG_LOCKED, 0,
-            "Huawei MateBook E 2023 Intel IPU6EP Camera Driver");
+            "Huawei MateBook E 2022 (DRC-WXX) Intel IPU6 Camera Driver (TGL port)");
 SYSCTL_PROC(_debug_mbeipu, OID_AUTO, info, CTLTYPE_STRING | CTLFLAG_RD | CTLFLAG_LOCKED,
             nullptr, 0, sysctlIpuInfo, "A", "IPU6 & camera sensor probe summary");
 SYSCTL_PROC(_debug_mbeipu, OID_AUTO, acpi, CTLTYPE_STRING | CTLFLAG_RD | CTLFLAG_LOCKED,
