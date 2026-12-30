@@ -146,3 +146,4 @@ rev2 产物 sha256：`db074d6270368b5ff1ddf76445812e21b156c4dd41de354d422b7bceb0
   - `MbeIpu6Camera.app`：前摄 1、后摄 5；
   - `CMIOExtension`：前摄 0、后摄 4。
 - 新构建：ext `3d411ea7…`、app `6af37b62…`（camd `556e2aef…`、cli `cfca09b7…` 不变，kext 仍 `db074d62…`）。
+- 部署确认（2026-12-30 18:04）：新扩展已在 `/Library/SystemExtensions/1A9B7F1A-…/` 激活（哈希 `3d411ea7…`），照片 Booth 后摄方向正常（用户确认“看上去正常了”）；AE 日志正常（场景明暗变化时 exp/gain 自动跟随，30 fps）。摄像头移植验收完成。
