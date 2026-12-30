@@ -872,8 +872,8 @@ private:
 			c.flags       = cmd.flags;
 			c.manualExp   = cmd.manualExp;
 			c.activateSeq = ++fActivateSeq;
-			fprintf(stderr, "[CAMD] Client fd=%d START cam=%u %ux%u vcm=%u\n",
-			        c.fd, c.camId, c.outWidth, c.outHeight, c.vcmPos);
+			fprintf(stderr, "[CAMD] Client fd=%d START cam=%u %ux%u vcm=%u flags=0x%x\n",
+			        c.fd, c.camId, c.outWidth, c.outHeight, c.vcmPos, c.flags);
 		} else if (cmd.cmd == mbeipu::kMbeCamCmdStopStream) {
 			c.streaming = false;
 			fprintf(stderr, "[CAMD] Client fd=%d STOP\n", c.fd);
